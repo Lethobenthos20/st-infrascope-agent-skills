@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "ks-hardware/1",
+  "hardwareId": "ascend-a5",
+  "displayName": "Ascend A5 PR (Single Rank)",
+  "dialect": "ascend_a5",
+  "scope": "per_logical_rank",
+  "diesPerPhysicalCard": 1,
+  "aicCores": 32,
+  "aivCores": 64,
+  "nominalFreqMHz": 1650,
+  "hbmBandwidthGBps": 1400,
+  "hbmCapacityGB": 112,
+  "interconnectBandwidthGBps": 400,
+  "hardwareAliases": [
+    "A5",
+    "A5 PR",
+    "Ascend A5",
+    "ascend_a5",
+    "Ascend950PR",
+    "950PR"
+  ],
+  "opsPerCyclePerCore": {
+    "bf16": 8192,
+    "fp16": 8192,
+    "fp8": 16384,
+    "int8": 16384,
+    "w4a8": 16384,
+    "mxfp8": 16384,
+    "mxfp4": 32768,
+    "vfmaFp32": 512,
+    "vaddBf16": 256
+  },
+  "cubePeaksTflops": {
+    "bf16": 432.5376,
+    "fp16": 432.5376,
+    "fp8": 865.0752,
+    "int8": 865.0752,
+    "w4a8": 865.0752,
+    "a8w4": 865.0752,
+    "mxfp8": 865.0752,
+    "mxfp4": 1730.1504
+  },
+  "vectorPeaksTflops": {
+    "fp32": 54.0672,
+    "bf16": 27.0336
+  },
+  "referenceSource": "Ascend A5 PR (ATLAS_850_486T_112G) per_logical_rank pure-Cube spec: 32 AIC / 64 AIV @ 1650 MHz, 112 GiB, 1400 GB/s HBM (Pure Cube BF16 = 432.54T, FP8/INT8/W4A8/A8W4 = 865.08T, true FP4xFP4 = 1730.15T; whole-chip SKU 486.60T = 432.54T Cube + 54.07T Vector)"
+}

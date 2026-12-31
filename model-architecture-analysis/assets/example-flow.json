@@ -1,0 +1,830 @@
+{
+  "key": "fig-example",
+  "number": "2-1",
+  "title": "合成排版样例：Attention → Residual → FFN → Residual",
+  "width": 2400,
+  "height": 2380,
+  "subtitle": "符号维度 H / D / F；仅用于版式与图元验证，不对应任何实际模型。",
+  "nodes": [
+    {
+      "id": "A0",
+      "x": 300,
+      "y": 320,
+      "w": 600,
+      "h": 100,
+      "title": "A0 · 层输入 X",
+      "lines": [
+        "[B,T,H]"
+      ],
+      "kind": "shape",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "A1",
+      "x": 300,
+      "y": 520,
+      "w": 600,
+      "h": 100,
+      "title": "A1 · Norm",
+      "lines": [
+        "输出 x：[B,T,H]；保留原始 X"
+      ],
+      "kind": "norm",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "QKV",
+      "x": 170,
+      "y": 740,
+      "w": 430,
+      "h": 140,
+      "title": "A2 · Q / K / V 投影",
+      "lines": [
+        "Q：[B,T,Hq,D]",
+        "K / V：[B,T,Hkv,D]"
+      ],
+      "kind": "mm",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "G",
+      "x": 760,
+      "y": 740,
+      "w": 320,
+      "h": 140,
+      "title": "A3 · 输出门投影",
+      "lines": [
+        "g：[B,T,Hq,D]"
+      ],
+      "kind": "mm",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "A4",
+      "x": 170,
+      "y": 1010,
+      "w": 600,
+      "h": 250,
+      "title": "A4 · Attention〔KV〕",
+      "lines": [
+        "当前 K/V 写入后参与可见历史",
+        "Q 读取满足因果约束的 K/V",
+        "输出 o：[B,T,Hq,D]"
+      ],
+      "kind": "attn",
+      "ref": null,
+      "badges": [
+        [
+          "read",
+          "读 CACHE · 可见历史 K / V"
+        ],
+        [
+          "write",
+          "写 CACHE · 当前 K / V"
+        ]
+      ]
+    },
+    {
+      "id": "A5",
+      "x": 170,
+      "y": 1360,
+      "w": 600,
+      "h": 110,
+      "title": "A5 · gate × o → 输出投影",
+      "lines": [
+        "[B,T,Hq,D] → [B,T,H]"
+      ],
+      "kind": "act",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "A6",
+      "x": 300,
+      "y": 1560,
+      "w": 600,
+      "h": 100,
+      "title": "A6 · 原始 X + Attention delta",
+      "lines": [
+        "输出〔C1〕R：[B,T,H]"
+      ],
+      "kind": "merge",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "M0",
+      "x": 1510,
+      "y": 320,
+      "w": 600,
+      "h": 100,
+      "title": "M0 · 接续〔C1〕R",
+      "lines": [
+        "Attention 完成后进入 FFN"
+      ],
+      "kind": "port",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "M1",
+      "x": 1510,
+      "y": 520,
+      "w": 600,
+      "h": 100,
+      "title": "M1 · Norm",
+      "lines": [
+        "z：[B,T,H]；保留原始 R"
+      ],
+      "kind": "norm",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "M2",
+      "x": 1330,
+      "y": 740,
+      "w": 430,
+      "h": 130,
+      "title": "M2 · gate 投影",
+      "lines": [
+        "H → F；[B,T,F]"
+      ],
+      "kind": "mm",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "M3",
+      "x": 1880,
+      "y": 740,
+      "w": 430,
+      "h": 130,
+      "title": "M3 · up 投影",
+      "lines": [
+        "H → F；[B,T,F]"
+      ],
+      "kind": "mm",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "M4",
+      "x": 1510,
+      "y": 1040,
+      "w": 600,
+      "h": 110,
+      "title": "M4 · activation(gate) × up",
+      "lines": [
+        "[B,T,F]"
+      ],
+      "kind": "act",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "M5",
+      "x": 1510,
+      "y": 1270,
+      "w": 600,
+      "h": 110,
+      "title": "M5 · down 投影",
+      "lines": [
+        "F → H；[B,T,H]"
+      ],
+      "kind": "mm",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "M6",
+      "x": 1510,
+      "y": 1560,
+      "w": 600,
+      "h": 100,
+      "title": "M6 · 原始 R + FFN delta",
+      "lines": [
+        "返回层输出 [B,T,H]"
+      ],
+      "kind": "merge",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "OLD",
+      "x": 80,
+      "y": 1980,
+      "w": 650,
+      "h": 220,
+      "title": "旧 K / V cache",
+      "lines": [
+        "[B,Lprev,Hkv,D]",
+        "请求状态；dtype 以证据为准"
+      ],
+      "kind": "cache",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "OP",
+      "x": 900,
+      "y": 1980,
+      "w": 600,
+      "h": 220,
+      "title": "A4 · Cache / Attention〔KV〕",
+      "lines": [
+        "同一个主流程接口展开",
+        "读取 old → 当前计算 → 写回 new"
+      ],
+      "kind": "conv",
+      "ref": null,
+      "badges": []
+    },
+    {
+      "id": "NEW",
+      "x": 1670,
+      "y": 1980,
+      "w": 650,
+      "h": 220,
+      "title": "新 K / V cache",
+      "lines": [
+        "[B,Lprev+T,Hkv,D]",
+        "物理分配按后端 block / padding 另算"
+      ],
+      "kind": "cache",
+      "ref": null,
+      "badges": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "A0",
+      "target": "A1",
+      "kind": "data",
+      "tensor": "A0_out",
+      "points": [
+        [
+          600.0,
+          420
+        ],
+        [
+          600.0,
+          520
+        ]
+      ]
+    },
+    {
+      "id": "e2",
+      "source": "A1",
+      "target": "j0-1",
+      "kind": "data",
+      "tensor": "A1_out",
+      "points": [
+        [
+          600.0,
+          620
+        ],
+        [
+          600.0,
+          670
+        ]
+      ]
+    },
+    {
+      "id": "e3",
+      "source": "j0-1",
+      "target": "j0-0",
+      "kind": "data",
+      "tensor": "A1_out",
+      "points": [
+        [
+          600.0,
+          670
+        ],
+        [
+          385.0,
+          670
+        ]
+      ]
+    },
+    {
+      "id": "e4",
+      "source": "j0-1",
+      "target": "j0-2",
+      "kind": "data",
+      "tensor": "A1_out",
+      "points": [
+        [
+          600.0,
+          670
+        ],
+        [
+          920.0,
+          670
+        ]
+      ]
+    },
+    {
+      "id": "e5",
+      "source": "j0-0",
+      "target": "QKV",
+      "kind": "data",
+      "tensor": "A1_out",
+      "points": [
+        [
+          385.0,
+          670
+        ],
+        [
+          385.0,
+          740
+        ]
+      ]
+    },
+    {
+      "id": "e6",
+      "source": "j0-2",
+      "target": "G",
+      "kind": "data",
+      "tensor": "A1_out",
+      "points": [
+        [
+          920.0,
+          670
+        ],
+        [
+          920.0,
+          740
+        ]
+      ]
+    },
+    {
+      "id": "e7",
+      "source": "QKV",
+      "target": "A4",
+      "kind": "data",
+      "tensor": "QKV_out",
+      "points": [
+        [
+          385.0,
+          880
+        ],
+        [
+          385.0,
+          945.0
+        ],
+        [
+          470.0,
+          945.0
+        ],
+        [
+          470.0,
+          1010
+        ]
+      ]
+    },
+    {
+      "id": "e8",
+      "source": "A4",
+      "target": "A5",
+      "kind": "data",
+      "tensor": "A4_out",
+      "points": [
+        [
+          470.0,
+          1260
+        ],
+        [
+          470.0,
+          1360
+        ]
+      ]
+    },
+    {
+      "id": "e9",
+      "source": "G",
+      "target": "A5",
+      "kind": "gate",
+      "tensor": "G_out",
+      "points": [
+        [
+          920.0,
+          880
+        ],
+        [
+          920,
+          1415
+        ],
+        [
+          770,
+          1415.0
+        ]
+      ]
+    },
+    {
+      "id": "e10",
+      "source": "A5",
+      "target": "A6",
+      "kind": "data",
+      "tensor": "A5_out",
+      "points": [
+        [
+          470.0,
+          1470
+        ],
+        [
+          470.0,
+          1515.0
+        ],
+        [
+          600.0,
+          1515.0
+        ],
+        [
+          600.0,
+          1560
+        ]
+      ]
+    },
+    {
+      "id": "e11",
+      "source": "A0",
+      "target": "A6",
+      "kind": "residual",
+      "tensor": "A0_out",
+      "points": [
+        [
+          900,
+          370.0
+        ],
+        [
+          1120,
+          370
+        ],
+        [
+          1120,
+          1610
+        ],
+        [
+          900,
+          1610.0
+        ]
+      ]
+    },
+    {
+      "id": "e12",
+      "source": "M0",
+      "target": "M1",
+      "kind": "data",
+      "tensor": "M0_out",
+      "points": [
+        [
+          1810.0,
+          420
+        ],
+        [
+          1810.0,
+          520
+        ]
+      ]
+    },
+    {
+      "id": "e13",
+      "source": "M1",
+      "target": "j3-1",
+      "kind": "data",
+      "tensor": "M1_out",
+      "points": [
+        [
+          1810.0,
+          620
+        ],
+        [
+          1810.0,
+          670
+        ]
+      ]
+    },
+    {
+      "id": "e14",
+      "source": "j3-1",
+      "target": "j3-0",
+      "kind": "data",
+      "tensor": "M1_out",
+      "points": [
+        [
+          1810.0,
+          670
+        ],
+        [
+          1545.0,
+          670
+        ]
+      ]
+    },
+    {
+      "id": "e15",
+      "source": "j3-1",
+      "target": "j3-2",
+      "kind": "data",
+      "tensor": "M1_out",
+      "points": [
+        [
+          1810.0,
+          670
+        ],
+        [
+          2095.0,
+          670
+        ]
+      ]
+    },
+    {
+      "id": "e16",
+      "source": "j3-0",
+      "target": "M2",
+      "kind": "data",
+      "tensor": "M1_out",
+      "points": [
+        [
+          1545.0,
+          670
+        ],
+        [
+          1545.0,
+          740
+        ]
+      ]
+    },
+    {
+      "id": "e17",
+      "source": "j3-2",
+      "target": "M3",
+      "kind": "data",
+      "tensor": "M1_out",
+      "points": [
+        [
+          2095.0,
+          670
+        ],
+        [
+          2095.0,
+          740
+        ]
+      ]
+    },
+    {
+      "id": "e18",
+      "source": "M2",
+      "target": "M4",
+      "kind": "data",
+      "tensor": "M2_out",
+      "points": [
+        [
+          1545.0,
+          870
+        ],
+        [
+          1545.0,
+          955.0
+        ],
+        [
+          1660.0,
+          955.0
+        ],
+        [
+          1660.0,
+          1040
+        ]
+      ]
+    },
+    {
+      "id": "e19",
+      "source": "M3",
+      "target": "M4",
+      "kind": "data",
+      "tensor": "M3_out",
+      "points": [
+        [
+          2095.0,
+          870
+        ],
+        [
+          2095.0,
+          955.0
+        ],
+        [
+          1960.0,
+          955.0
+        ],
+        [
+          1960.0,
+          1040
+        ]
+      ]
+    },
+    {
+      "id": "e20",
+      "source": "M4",
+      "target": "M5",
+      "kind": "data",
+      "tensor": "M4_out",
+      "points": [
+        [
+          1810.0,
+          1150
+        ],
+        [
+          1810.0,
+          1270
+        ]
+      ]
+    },
+    {
+      "id": "e21",
+      "source": "M5",
+      "target": "M6",
+      "kind": "data",
+      "tensor": "M5_out",
+      "points": [
+        [
+          1810.0,
+          1380
+        ],
+        [
+          1810.0,
+          1560
+        ]
+      ]
+    },
+    {
+      "id": "e22",
+      "source": "M0",
+      "target": "M6",
+      "kind": "residual",
+      "tensor": "M0_out",
+      "points": [
+        [
+          2110,
+          370.0
+        ],
+        [
+          2340,
+          370
+        ],
+        [
+          2340,
+          1610
+        ],
+        [
+          2110,
+          1610.0
+        ]
+      ]
+    },
+    {
+      "id": "e23",
+      "source": "OLD",
+      "target": "OP",
+      "kind": "read",
+      "tensor": "OLD_out",
+      "points": [
+        [
+          730,
+          2090.0
+        ],
+        [
+          900,
+          2090.0
+        ]
+      ]
+    },
+    {
+      "id": "e24",
+      "source": "OP",
+      "target": "NEW",
+      "kind": "write",
+      "tensor": "OP_out",
+      "points": [
+        [
+          1500,
+          2090.0
+        ],
+        [
+          1670,
+          2090.0
+        ]
+      ]
+    }
+  ],
+  "junctions": {
+    "j0-0": {
+      "x": 385.0,
+      "y": 670,
+      "tensor": "A1_out"
+    },
+    "j0-1": {
+      "x": 600.0,
+      "y": 670,
+      "tensor": "A1_out"
+    },
+    "j0-2": {
+      "x": 920.0,
+      "y": 670,
+      "tensor": "A1_out"
+    },
+    "j3-0": {
+      "x": 1545.0,
+      "y": 670,
+      "tensor": "M1_out"
+    },
+    "j3-1": {
+      "x": 1810.0,
+      "y": 670,
+      "tensor": "M1_out"
+    },
+    "j3-2": {
+      "x": 2095.0,
+      "y": 670,
+      "tensor": "M1_out"
+    }
+  },
+  "labels": [
+    [
+      980,
+      1510,
+      "原始 X",
+      "#a53744",
+      20
+    ],
+    [
+      2160,
+      1510,
+      "原始 R",
+      "#a53744",
+      20
+    ],
+    [
+      70,
+      1910,
+      "缓存展开：同一次 A4 接口；持久状态、临时工作区和模型权重分别统计。",
+      "#245fb5",
+      26
+    ],
+    [
+      760,
+      2070,
+      "读历史",
+      "#006b50",
+      22
+    ],
+    [
+      1540,
+      2070,
+      "写回",
+      "#822899",
+      22
+    ]
+  ],
+  "links": [
+    {
+      "producer": "A6",
+      "consumer": "M0",
+      "token": "C1"
+    },
+    {
+      "producer": "A4",
+      "consumer": "OP",
+      "token": "KV"
+    }
+  ],
+  "notes": [
+    [
+      2270,
+      [
+        "这是合成排版测试图；真实模型必须先有证据与语义账本，才能替换这些符号节点。"
+      ]
+    ]
+  ],
+  "groups": [
+    [
+      40,
+      230,
+      1140,
+      1590,
+      "左列 · Attention"
+    ],
+    [
+      1230,
+      230,
+      1120,
+      1590,
+      "右列 · FFN；接续左列 C1"
+    ]
+  ]
+}

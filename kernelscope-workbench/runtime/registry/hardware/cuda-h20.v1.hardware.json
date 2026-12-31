@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "ks-hardware/1",
+  "hardwareId": "cuda-h20",
+  "displayName": "NVIDIA H20 (Single GPU)",
+  "dialect": "cuda_h20",
+  "scope": "per_logical_rank",
+  "diesPerPhysicalCard": 1,
+  "aicCores": 78,
+  "aivCores": 78,
+  "nominalFreqMHz": 1980,
+  "hbmBandwidthGBps": 4000,
+  "hbmCapacityGB": 96,
+  "interconnectBandwidthGBps": 900,
+  "hardwareAliases": [
+    "H20",
+    "CUDA H20",
+    "NVIDIA H20",
+    "cuda_h20"
+  ],
+  "opsPerCyclePerCore": {
+    "bf16": 958.3,
+    "fp16": 958.3,
+    "fp8": 1916.6,
+    "int8": 1916.6,
+    "w4a8": 1916.6,
+    "mxfp8": 1916.6,
+    "mxfp4": 3833.2,
+    "vfmaFp32": 284.9,
+    "vaddBf16": 142.4
+  },
+  "cubePeaksTflops": {
+    "bf16": 148,
+    "fp16": 148,
+    "fp8": 296,
+    "int8": 296,
+    "w4a8": 296,
+    "a8w4": 296,
+    "mxfp8": 296,
+    "mxfp4": 592
+  },
+  "vectorPeaksTflops": {
+    "fp32": 44,
+    "bf16": 22
+  },
+  "referenceSource": "NVIDIA H20 SXM per_logical_rank specification (148 TFLOPS BF16 / 296 TFLOPS FP8, 96 GB, 4.0 TB/s HBM3)"
+}

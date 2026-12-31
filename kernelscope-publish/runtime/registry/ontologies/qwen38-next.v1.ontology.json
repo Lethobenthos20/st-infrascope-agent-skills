@@ -1,0 +1,424 @@
+{
+  "schemaVersion": "ks-ontology/1",
+  "modelId": "qwen38-next",
+  "displayName": "Qwen3.8-Flash-Next",
+  "ontologyVersion": "1.1.1",
+  "modelAliases": [
+    "Qwen3.8-Next",
+    "Qwen-3.8-Next",
+    "Qwen/Qwen3.8-Flash-Next"
+  ],
+  "structureMapper": "qwen38-next",
+  "layerTypes": {
+    "GDN": "GDN",
+    "GDN含PLE": "GDN",
+    "QSA": "QSA",
+    "MTP QSA": "QSA",
+    "MoE": "MoE",
+    "MOE": "MoE",
+    "PLE": "PLE"
+  },
+  "stageOwners": {
+    "G0": "GDN",
+    "Q0": "QSA",
+    "M0": "MoE",
+    "P0": "PLE",
+    "P1": "PLE",
+    "G1": "GDN",
+    "G2": "GDN",
+    "G3": "GDN",
+    "G4": "GDN",
+    "Q1": "QSA",
+    "Q2": "QSA",
+    "Q3": "QSA",
+    "Q4": "QSA",
+    "Q5": "QSA",
+    "Q6": "QSA",
+    "M1": "MoE",
+    "M2": "MoE",
+    "M3": "MoE",
+    "M4": "MoE",
+    "M5": "MoE",
+    "M6": "MoE",
+    "MF": "MoE",
+    "G_PREP": "GDN"
+  },
+  "families": [
+    {
+      "id": "Boundary",
+      "label": "过渡边界",
+      "order": 1,
+      "kind": "boundary",
+      "colorToken": "neutral"
+    },
+    {
+      "id": "PLE",
+      "label": "PLE",
+      "order": 2,
+      "kind": "compute_block",
+      "colorToken": "amber"
+    },
+    {
+      "id": "GDN",
+      "label": "GDN",
+      "order": 3,
+      "kind": "compute_block",
+      "colorToken": "blue"
+    },
+    {
+      "id": "QSA",
+      "label": "QSA",
+      "order": 4,
+      "kind": "compute_block",
+      "colorToken": "green"
+    },
+    {
+      "id": "MoE",
+      "label": "MoE",
+      "order": 5,
+      "kind": "compute_block",
+      "colorToken": "violet"
+    },
+    {
+      "id": "Comm",
+      "label": "并行通信",
+      "order": 6,
+      "kind": "comm",
+      "colorToken": "cyan"
+    },
+    {
+      "id": "Periphery",
+      "label": "MTP / 外围",
+      "order": 7,
+      "kind": "periphery",
+      "colorToken": "neutral"
+    },
+    {
+      "id": "Framework",
+      "label": "框架基础算子",
+      "order": 8,
+      "kind": "framework",
+      "colorToken": "neutral"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "E0",
+      "familyId": "Boundary",
+      "label": "阶段入口·过渡搬运",
+      "kind": "atomic"
+    },
+    {
+      "id": "E1",
+      "familyId": "Boundary",
+      "label": "阶段入口·残差合并",
+      "kind": "atomic",
+      "legacyAliases": [
+        "G0",
+        "Q0",
+        "M0"
+      ]
+    },
+    {
+      "id": "P0",
+      "familyId": "PLE",
+      "label": "PLE·N-gram查表与投影",
+      "kind": "atomic",
+      "cache": {
+        "object": "PLE_TABLE",
+        "access": "read"
+      }
+    },
+    {
+      "id": "P1",
+      "familyId": "PLE",
+      "label": "PLE·门控与历史更新",
+      "kind": "atomic",
+      "cache": {
+        "object": "PLE_TABLE",
+        "access": "read_write"
+      }
+    },
+    {
+      "id": "G1",
+      "familyId": "GDN",
+      "label": "GDN·Q/K/V/Z与门投影",
+      "kind": "atomic"
+    },
+    {
+      "id": "G2",
+      "familyId": "GDN",
+      "label": "GDN·因果卷积与门归一化",
+      "kind": "atomic",
+      "cacheAccess": [
+        "conv_state"
+      ],
+      "cache": {
+        "object": "CONV_STATE",
+        "access": "read_write"
+      }
+    },
+    {
+      "id": "G3",
+      "familyId": "GDN",
+      "label": "GDN·Delta Rule状态递推",
+      "kind": "atomic",
+      "cacheAccess": [
+        "ssm_state"
+      ],
+      "cache": {
+        "object": "SSM_STATE",
+        "access": "read_write"
+      },
+      "mathPrimitive": "state_recurrence"
+    },
+    {
+      "id": "G4",
+      "familyId": "GDN",
+      "label": "GDN·输出门控与投影",
+      "kind": "atomic"
+    },
+    {
+      "id": "Q1",
+      "familyId": "QSA",
+      "label": "QSA·QKV与RoPE",
+      "kind": "atomic"
+    },
+    {
+      "id": "Q2",
+      "familyId": "QSA",
+      "label": "QSA·索引投影与压缩",
+      "kind": "atomic",
+      "cache": {
+        "object": "INDEX_CACHE",
+        "access": "write"
+      }
+    },
+    {
+      "id": "Q3",
+      "familyId": "QSA",
+      "label": "QSA·Top-K索引",
+      "kind": "atomic",
+      "cache": {
+        "object": "INDEX_CACHE",
+        "access": "read"
+      },
+      "mathPrimitive": "prefix_scan_indexer"
+    },
+    {
+      "id": "Q4",
+      "familyId": "QSA",
+      "label": "QSA·KV写入与稀疏块准备",
+      "kind": "atomic",
+      "cacheAccess": [
+        "kv_cache"
+      ],
+      "cache": {
+        "object": "KV_CACHE",
+        "access": "write"
+      }
+    },
+    {
+      "id": "Q5",
+      "familyId": "QSA",
+      "label": "QSA·稀疏注意力",
+      "kind": "atomic",
+      "cacheAccess": [
+        "kv_cache"
+      ],
+      "cache": {
+        "object": "KV_CACHE",
+        "access": "read"
+      },
+      "mathPrimitive": "block_sparse_attn"
+    },
+    {
+      "id": "Q6",
+      "familyId": "QSA",
+      "label": "QSA·输出门控与投影",
+      "kind": "atomic"
+    },
+    {
+      "id": "M1",
+      "familyId": "MoE",
+      "label": "MoE·路由与Top-K",
+      "kind": "atomic"
+    },
+    {
+      "id": "M2",
+      "familyId": "MoE",
+      "label": "MoE·路由整理与分发",
+      "kind": "atomic"
+    },
+    {
+      "id": "M3",
+      "familyId": "MoE",
+      "label": "MoE·路由专家FFN",
+      "kind": "atomic"
+    },
+    {
+      "id": "M4",
+      "familyId": "MoE",
+      "label": "MoE·专家回收",
+      "kind": "atomic"
+    },
+    {
+      "id": "M5",
+      "familyId": "MoE",
+      "label": "MoE·共享专家",
+      "kind": "atomic"
+    },
+    {
+      "id": "M6",
+      "familyId": "MoE",
+      "label": "MoE·双分支融合与输出",
+      "kind": "atomic"
+    },
+    {
+      "id": "MF",
+      "familyId": "MoE",
+      "label": "MoE·MegaMoe融合分发/专家/回收",
+      "kind": "composite",
+      "covers": [
+        "M2",
+        "M3",
+        "M4"
+      ]
+    },
+    {
+      "id": "C_TP",
+      "familyId": "Comm",
+      "label": "通信·TP/SP集合通信",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "C_EP",
+      "familyId": "Comm",
+      "label": "通信·EP专家通信",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "C_PP",
+      "familyId": "Comm",
+      "label": "通信·PP点对点通信",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "X0",
+      "familyId": "Periphery",
+      "label": "外围·词表投影/采样与MTP准备",
+      "kind": "atomic"
+    },
+    {
+      "id": "X1",
+      "familyId": "Periphery",
+      "label": "外围·周期管理/状态恢复与KV准备",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_LAYOUT",
+      "familyId": "Framework",
+      "label": "通用张量搬运与布局（模型子阶段未定位）",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_POINTWISE",
+      "familyId": "Framework",
+      "label": "通用逐元素与索引（模型子阶段未定位）",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_QUANT",
+      "familyId": "Framework",
+      "label": "动态量化（模型子阶段未定位）",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_LINEAR",
+      "familyId": "Framework",
+      "label": "通用矩阵与向量乘法",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_REDUCE",
+      "familyId": "Framework",
+      "label": "通用归约",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_SELECT",
+      "familyId": "Framework",
+      "label": "通用排序与选择",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_ACTIVATION",
+      "familyId": "Framework",
+      "label": "通用激活与门控",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_NORM",
+      "familyId": "Framework",
+      "label": "通用归一化",
+      "kind": "atomic"
+    },
+    {
+      "id": "G_PREP",
+      "familyId": "GDN",
+      "label": "GDN·递推工作区与输入准备",
+      "kind": "atomic"
+    }
+  ],
+  "stageAliases": {
+    "阶段入口 · 过渡搬运": "E0",
+    "阶段入口 · 残差合并": "E1",
+    "GDN · GR 输入混合": "G0",
+    "GDN · Q/K/V/Z 与门投影": "G1",
+    "GDN · 因果卷积与门归一化": "G2",
+    "GDN · Delta Rule 状态递推": "G3",
+    "GDN · 输出门控与投影": "G4",
+    "QSA · GR 输入混合": "Q0",
+    "QSA · QKV 与 RoPE": "Q1",
+    "QSA · 索引投影与压缩": "Q2",
+    "QSA · Top-K 索引": "Q3",
+    "QSA · KV 写入与稀疏块准备": "Q4",
+    "QSA · 稀疏注意力": "Q5",
+    "QSA · 输出门控与投影": "Q6",
+    "PLE · N-gram、查表与投影": "P0",
+    "PLE · 门控与历史更新": "P1",
+    "MoE · GR 输入混合": "M0",
+    "MoE · 路由与 Top-K": "M1",
+    "MoE · 路由整理与分发": "M2",
+    "MoE · 路由专家 FFN": "M3",
+    "MoE · 专家回收": "M4",
+    "MoE · 共享专家": "M5",
+    "MoE · 双分支融合与输出": "M6",
+    "MoE · MegaMoe 融合分发、专家与回收": "MF",
+    "外围 · 词表投影、采样与 MTP 准备": "X0",
+    "外围 · 周期管理、状态恢复与 KV 准备": "X1",
+    "外围 · 主模型输入与输出": "X0",
+    "外围 · MTP 输入、采样与图间处理": "X1"
+  },
+  "archParams": {
+    "hiddenSize": 2560,
+    "numLayers": 48,
+    "numExperts": 512,
+    "topK": 10,
+    "moeIntermediateSize": 640,
+    "sharedIntermediateSize": 640,
+    "vocabSize": 151936,
+    "qsaHeads": 24,
+    "kvHeads": 2,
+    "gdnKHeads": 8,
+    "gdnHeads": 24,
+    "headDim": 256,
+    "gdnHeadDim": 128,
+    "convKernel": 4,
+    "hcStreams": 4,
+    "sparseTopK": 2048
+  }
+}

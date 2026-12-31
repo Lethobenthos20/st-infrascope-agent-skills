@@ -1,0 +1,4 @@
+interface:
+  display_name: "KernelScope 一键分析与上传"
+  short_description: "分析任意模型 Ascend/GPU profiling 生成逐算子报告并一键上传至 KernelScope 工作台"
+  default_prompt: "请使用 $kernelscope-workbench 分析指定的 profiling 目录或 CSV 文件，生成逐算子报告并上传到 KernelScope 工作台。"

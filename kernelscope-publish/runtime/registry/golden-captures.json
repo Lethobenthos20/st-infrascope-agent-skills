@@ -1,0 +1,37 @@
+{
+  "qwen38-a3-pureD-dp0": {
+    "modelId": "qwen38-next",
+    "minMappedTimePct": 95,
+    "byDialect": {
+      "ascend_a3": "860c7366bca8bf045303654509b37bb3c3446b468384a74043934033cb59d4b6"
+    }
+  },
+  "qwen38-a3-pureP-pp0": {
+    "modelId": "qwen38-next",
+    "minMappedTimePct": 95,
+    "byDialect": {
+      "ascend_a3": "c90313922c3bc7fb8f9d349d60ebcbf5425b3d36dd8d94ad8fbf24082de1b3f4"
+    }
+  },
+  "qwen38-a3-pureP-pp1": {
+    "modelId": "qwen38-next",
+    "minMappedTimePct": 95,
+    "byDialect": {
+      "ascend_a3": "530b6c7c3f75e94585eb7fb842693d49133859f1588cec65b7352cf886b28dba"
+    }
+  },
+  "qwen38-a3-xb-128k-P": {
+    "modelId": "qwen38-next",
+    "minMappedTimePct": 95,
+    "byDialect": {
+      "ascend_a3": "6ddf642908af30c5c347a2e4350f955f784701f19ecd6bf6dfacabdcb0aed66a"
+    }
+  },
+  "kimi-k31-pp3-rank48": {
+    "modelId": "kimi-k31",
+    "minMappedTimePct": 92,
+    "byDialect": {
+      "ascend_a3": "b5c04e98559441faf03d7ffb6dfee265502fb0b6452ebda264c38828fcefe98c"
+    }
+  }
+}

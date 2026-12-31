@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "delivery_scope": "full_model",
+  "stacks": [{"id": "decoder", "from_ledger_variants": true}],
+  "components": [
+    {"id": "multimodal", "presence": "absent", "reason": "Synthetic example declares only a text decoder; not a real-model default.", "evidence": ["SYN"]}
+  ]
+}

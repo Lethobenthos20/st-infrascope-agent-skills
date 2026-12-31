@@ -1,0 +1,12 @@
+{
+  "profile": "qwen-report",
+  "skill_version": "0.0.2",
+  "reference": "User-provided Qwen3.8-Next-analysis-report.html",
+  "reference_sha256": "65eba664568960c1a88f28b6152b56ba9a1c4dad8f2a2d995a462bd2239b5574",
+  "css_sha256": "4bfcbd7ac82533fddc79ca2b6c625afe9abdddbef3c44420ea5533b3bc7a98dd",
+  "scope": "Presentation only. No model facts or default dimensions are inherited.",
+  "page_width": 1280,
+  "flow_min_width": 1080,
+  "full_layer_viewbox_width": 2400,
+  "font_family": "Segoe UI, Microsoft YaHei, Noto Sans SC, sans-serif"
+}

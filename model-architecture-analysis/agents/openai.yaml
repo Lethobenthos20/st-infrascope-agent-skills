@@ -1,0 +1,4 @@
+interface:
+  display_name: "模型结构分析"
+  short_description: "模型架构、逐层流程与张量维度、缓存读写和 Ascend 适配分析"
+  default_prompt: "使用 $model-architecture-analysis，根据 config、权重头与匹配源码生成整模型中文架构 HTML 报告：建立全部独立层栈与层位置、执行变体、输入、桥接和输出的覆盖计划，按固定 Qwen 样式展开逐算子输入输出、残差与门控、状态生命周期，核对矩阵参数与权重，计算分组件量化及并行内存，将最终 HTML 的图和算子表与覆盖计划及语义账本核验，附分项验收证据。"

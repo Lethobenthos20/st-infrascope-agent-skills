@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "modelId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hardware": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topology": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workloadBucket": {
+      "type": "string",
+      "minLength": 1
+    },
+    "precision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phase": {
+      "enum": [
+        "P",
+        "D",
+        "PD"
+      ]
+    },
+    "windowScope": {
+      "enum": [
+        "single_chunk",
+        "full_prefill",
+        "decode_step",
+        "unknown"
+      ]
+    },
+    "envSnapshot": {
+      "type": "object"
+    },
+    "qualityVerdict": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "ruleVersion": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "evidenceRef": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "ruleVersion",
+        "summary",
+        "evidenceRef"
+      ]
+    }
+  },
+  "required": [
+    "modelId",
+    "hardware",
+    "topology",
+    "workloadBucket",
+    "precision",
+    "phase",
+    "windowScope",
+    "envSnapshot",
+    "qualityVerdict"
+  ]
+}

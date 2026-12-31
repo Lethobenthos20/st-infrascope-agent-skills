@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "ks-semantic-ir/1"
+    },
+    "seriesId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceKind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modelId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ontologyVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dialect": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rulePackVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conservation": {
+      "type": "object",
+      "properties": {
+        "passed": {
+          "const": true
+        },
+        "totalEffectiveUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "accountedUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "residualUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ignoredContextUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ignoredContextCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "passed",
+        "totalEffectiveUs",
+        "accountedUs",
+        "residualUs",
+        "ignoredContextUs",
+        "ignoredContextCount"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "mappedCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmappedCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unregisteredCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mappedTimePct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "roleBreakdownUs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "mappedCalls",
+        "unmappedCalls",
+        "unregisteredCalls",
+        "mappedTimePct",
+        "roleBreakdownUs"
+      ]
+    },
+    "atomicBuckets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "families": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "us": {
+            "type": "number",
+            "minimum": 0
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "opType": {
+                  "type": "string"
+                },
+                "opName": {
+                  "type": "string"
+                },
+                "shape": {
+                  "type": "string"
+                },
+                "us": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "calls": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "opType",
+                "opName",
+                "shape",
+                "us",
+                "calls"
+              ]
+            }
+          }
+        },
+        "required": [
+          "atoms",
+          "families",
+          "us",
+          "details"
+        ]
+      }
+    },
+    "unknownDetails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "opType": {
+            "type": "string"
+          },
+          "opName": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "us": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "opType",
+          "opName",
+          "shape",
+          "us",
+          "calls"
+        ]
+      }
+    },
+    "unmappedContext": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "opType": {
+            "type": "string"
+          },
+          "opName": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "us": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "opType",
+          "opName",
+          "shape",
+          "us",
+          "calls"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "seriesId",
+    "sourceKind",
+    "modelId",
+    "ontologyVersion",
+    "dialect",
+    "rulePackVersion",
+    "conservation",
+    "coverage",
+    "atomicBuckets",
+    "unknownDetails",
+    "unmappedContext"
+  ]
+}

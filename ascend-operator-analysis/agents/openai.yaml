@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ascend 逐算子分析"
+  short_description: "离线 profiling 逐算子分析、层类型汇总、时间线与热点诊断"
+  default_prompt: "使用 $ascend-operator-analysis 分析已有 Ascend profiling，生成含架构阶段、cache 读写、层类型耗时占比、真实比例时间线及热点与 Bound 候选的中文逐算子 HTML 报告，写入本地、验证并返回报告链接。"

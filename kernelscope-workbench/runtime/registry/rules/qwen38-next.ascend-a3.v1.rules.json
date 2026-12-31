@@ -1,0 +1,1231 @@
+{
+  "schemaVersion": "ks-rulepack/1",
+  "modelId": "qwen38-next",
+  "ontologyVersion": "1.1.1",
+  "dialect": "ascend_a3",
+  "rulePackVersion": "1.1.1",
+  "rules": [
+    {
+      "id": "qwen.a3.comm.tp",
+      "priority": 10,
+      "match": {
+        "opTypeRegex": "^hcom_(?:allGather|allReduce|broadcast|reduceScatter)_?$"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.comm.ep",
+      "priority": 10,
+      "match": {
+        "opTypeRegex": "^hcom_(?:alltoall|alltoallv)_?$"
+      },
+      "semanticNodeIds": [
+        "C_EP"
+      ],
+      "role": "comm",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.comm.pp",
+      "priority": 10,
+      "match": {
+        "opTypeRegex": "^(?:hcom_(?:receive|send)_?|HixlBatchGet)$"
+      },
+      "semanticNodeIds": [
+        "C_PP"
+      ],
+      "role": "comm",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.moe.fused_megamoe",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^MegaMoe$"
+      },
+      "semanticNodeIds": [
+        "MF"
+      ],
+      "role": "compute",
+      "provenance": "human_verified",
+      "note": "Composite alias MF -> covers [M2, M3, M4]"
+    },
+    {
+      "id": "qwen.a3.moe.gate",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^MoeGatingTopK$"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.moe.dispatch",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:MoeDistributeDispatch|MoeDistributeDispatchV2|MoeDistributeDispatchV3|MoeInitRouting|MoeInitRoutingV3|MoeTokenPermute|hist4|route4)$"
+      },
+      "semanticNodeIds": [
+        "M2"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.moe.expert",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:GroupedMatmul|GroupedMatmulSwigluQuantV2)$"
+      },
+      "semanticNodeIds": [
+        "M3"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.moe.combine",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:MoeDistributeCombine|MoeDistributeCombineV2|MoeDistributeCombineV3|MoeFinalizeRouting|MoeTokenUnpermute)$"
+      },
+      "semanticNodeIds": [
+        "M4"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.moe.merge",
+      "priority": 30,
+      "match": {
+        "opTypeRegex": "^(?:ForeachAddList|_shared_expert_gate_add_kernel|_shared_expert_gate_add_rows_kernel)$"
+      },
+      "semanticNodeIds": [
+        "M6"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.gdn.conv",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:CausalConv1d|_causal_conv1d_update_qkv_kernel|_strided_conv_gate|_read_history|conv|_finish)$"
+      },
+      "semanticNodeIds": [
+        "G2"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.gdn.rec",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:ChunkFwdH|ChunkGatedDeltaRule|ChunkGatedDeltaRuleFwd|ChunkGatedDeltaRuleFwdPrepare|RecurrentGatedDeltaRule|_pack_qk_and_gates|_project_and_gram|_verify_value_group|_gdn_recoverssm_verify_kernel|gdn_recoverssm_(?:verify|pack_verify|step_meta)_[A-Za-z0-9_]+|gdn_cube_pipe_24b49b817bb461f534d8_kernel|gdn_cube_pipe_0ed7405296fddea34bb9_kernel|gdn_cube_pipe_4071b18b5d27c0dcb07f_kernel|gdn_cube_pipe_0b2f70fddd3b70d34ab1_kernel|gdn_cube_pipe_836397880948530481ad_kernel)$"
+      },
+      "semanticNodeIds": [
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.gdn.norm",
+      "priority": 30,
+      "match": {
+        "opTypeRegex": "^(?:_layer_norm_fwd_1pass_kernel_npu|_gdn_layer_norm_scatter_kernel)$"
+      },
+      "semanticNodeIds": [
+        "G4"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.qsa.qkv",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:_triton_mrope_forward|split_qkv_rmsnorm_mrope_kernel)$"
+      },
+      "semanticNodeIds": [
+        "Q1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.qsa.idx_prep",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:LightningIndexerMetadata|LightningIndexerV2Metadata|QuantLightningIndexerV2Metadata|_compress_qsa_groups_kernel|_compress_qsa_groups_norm_mrope_store_kernel|_compress_qsa_groups_norm_mrope_store_segments_kernel|_prepare_qsa_lightning_v2_inputs_kernel|_qsa_rmsnorm_mrope_kernel|_quantize_and_pad_qli_query|_r4_compress_c8|_store_c8_rows|_store_qsa_key_position_rows_kernel|_wp4_norm_rows|press_qsa_groups_norm_mrope_store_segments_kernel|qsa_pool4)$"
+      },
+      "semanticNodeIds": [
+        "Q2"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.qsa.idx",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:LightningIndexer|LightningIndexerMetadata|LightningIndexerV2|LightningIndexerV2Metadata|QuantLightningIndexer|QuantLightningIndexerV2)$"
+      },
+      "semanticNodeIds": [
+        "Q3"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.qsa.kv_prep",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^(?:GenericBlockSparseAttentionMetadata|QsaUnionInputs|UnionSparseGen|_pack_qsa_group_indices_and_store_kv_kernel|_pack_qsa_group_indices_kernel|_pack_qsa_tile|_prepare_qsa_gbsa_rows_kernel|_prepare_qsa_gbsa_shared_kernel|_quantize_c8_query|_restore_int8_pages|_scatter_current|_scatter_int8_current_rows|_store_c8_kv_rows|_wp4_pack_dense)$"
+      },
+      "semanticNodeIds": [
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.qsa.attn",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^GenericBlockSparseAttention$"
+      },
+      "semanticNodeIds": [
+        "Q5"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.qsa.out",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^_qsa_sigmoid_mul_kernel$"
+      },
+      "semanticNodeIds": [
+        "Q6"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.ple",
+      "priority": 25,
+      "match": {
+        "opTypeRegex": "^_ple_ngram_ids_kernel$"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.boundary.entry",
+      "priority": 30,
+      "match": {
+        "opTypeRegex": "^(?:TextGatedResidual|_combine_final_kernel|_gate_hc|_grouped_gemma_rmsnorm_kernel|_hc_combine_channels_kernel|_hc_combine_final_kernel|_hc_combine_final_norm_segmented_kernel|_hc_combine_final_rowpair_kernel|_hc_combine_kernel|_hc_combine_norm_kernel|_hc_gate_mix_kernel|_hc_silu_kernel)$"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.framework.pcp_mask",
+      "priority": 34,
+      "match": {
+        "opTypeRegex": "^_pcp_index_mask_kernel$"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.periphery.recover",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_commit_gdn_state_kernel|_compact_conv_state_kernel|_expand_idx_mapping_kernel|_graph_state_kernel|_prepare_commit_plan_kernel|_prepare_qsa_visible_lengths_kernel|_stage_gdn_commit_kernel|a3_compact_v3_1_5120_3_0_int32_kernel|a3_recover_backward_v3_1_0_kernel|gdn_recoverssm_(?:compact|commit)_[A-Za-z0-9_]+)$"
+      },
+      "semanticNodeIds": [
+        "X1"
+      ],
+      "role": "periphery",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.periphery.sampling",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:ArgMaxV2|_categorical_finalize_kernel|_categorical_prepare_mass_kernel|_categorical_sample_kernel|_gather_draft_sampled_kernel|_post_update_kernel|_post_update_num_computed_tokens_kernel|_probabilistic_rejection_kernel|_resample_kernel|postprocess_mamba_fused_kernel)$"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.gdn_proj",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;(?:256|128),160,16,32(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "G1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.qsa_fused_q1_q2",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;228,160,16,32(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "Q1",
+        "Q2"
+      ],
+      "role": "compute",
+      "provenance": "human_verified",
+      "note": "Fused QSA main+indexer projection covers [Q1, Q2]"
+    },
+    {
+      "id": "qwen.a3.linear.qsa_out",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;80,192,16,32(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "Q6"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.shared_expert",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;40,160,16,32(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "M5"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.lmhead",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;(?:124160|62080|31040|15520),2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.moe_router_bf16",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;512,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.shared_gate_bf16",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;1,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "M5"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.gdn_out_tp2_bf16",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;2560,1536(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "G4"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.gdn_gate_tp2_bf16",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;24,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "G1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.linear.ple_proj_bf16",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;12800,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen.a3.gdn.scatter_pcp",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^ScatterElements$"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "human_verified",
+      "afterSpans": true
+    },
+    {
+      "id": "linear.27",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;208,160,16,32(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "Q1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "linear.28",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;20,160,16,32(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "Q2"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "linear.29",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;(?:24|48),2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "G1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "linear.30",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;2560,(?:3072|1536)(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "G4"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "linear.31",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;512,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "linear.32",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;12800,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "linear.33",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;1,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "M5"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "linear.34",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[0-9]+,2560;1280,2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "linear.35",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;(?:640,2[01]|20,640),16,16(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.36",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^(?:fused_gdn_prepare_kernel|fused_gdn_gating_kernel)$"
+      },
+      "semanticNodeIds": [
+        "G2"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.37",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^ChunkFwdO$"
+      },
+      "semanticNodeIds": [
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.38",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^_ple_(?:conv|gate)_kernel$"
+      },
+      "semanticNodeIds": [
+        "P1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.39",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^_lookup(?:_quantized)?$"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.40",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^_store_qsa_rows_kernel$"
+      },
+      "semanticNodeIds": [
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.41",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^DequantSwigluQuant$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "anchor.42",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;(?:10240,320|336,10240|320,10240)(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.43",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;(?:8192|4096),2560(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "G1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.44",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^MatMulV[23]$",
+        "shapeRegex": "^\"?[^;]*;2560,640(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "M5"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "anchor.45",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^SwiGlu$"
+      },
+      "semanticNodeIds": [
+        "F_ACTIVATION"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "fallback.F_LAYOUT",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^(?:AsStrided|BroadcastTo|Cast|ConcatD|Fill|GatherElements|GatherElementsV2|GatherV2|GatherV3|IndexPutV2|MemSet|Pack|PadV3|Range|RepeatInterleave|ScatterNdUpdate|Slice|StridedSlice|TensorMove|Tile|Transpose|ViewCopy|ZerosLike)$"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "fallback.F_POINTWISE",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^(?:Add|Axpy|AxpyV2|BitwiseAnd|ClipByValueV2|Equal|FloorDiv|FloorMod|Greater|GreaterEqual|Index|IndexCheck|Less|LessEqual|LinearIndex|LogicalAnd|LogicalNot|MaskedFill|Minimum|Mul|NotEqual|ScatterElementsV2|SearchSorted|SelectV2|Sub|_bias_kernel)$"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "fallback.F_QUANT",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^(?:DynamicMxQuant|DynamicQuant|SwigluGroupQuant|_dynamic_quant_and_gate_2560_kernel)$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "qwen.a3.vocab.gather",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:GatherV2|GatherV3)$",
+        "shapeRegex": "^\"?124160,2560;[0-9]+;1\"?$"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.vocab.packed_head",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:MatMulV2|MatMulV3)$",
+        "shapeRegex": "^\"?[0-9]+,2560;160,7760,16,16\"?$"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.ple.prepare",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_prepare_ple_ngram_context_kernel)$"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.ple.update",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_ple_conv_spec_kernel|_ple_conv_spec_writeback_kernel|_ple_conv_writeback_kernel|_ple_one_request_2d)$"
+      },
+      "semanticNodeIds": [
+        "P1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.boundary.hc_gate",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_hc_down_silu_inject_kernel)$"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.qsa.split_positions",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_split_qkv_rmsnorm_mrope_with_positions_kernel)$"
+      },
+      "semanticNodeIds": [
+        "Q1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.qsa.metadata",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_build_qsa_k_start_loc_kernel|_build_qsa_k_work_metadata_kernel|_build_qsa_token_metadata_kernel|_prepare_gbsa_visible_and_counts_kernel|_prepare_qsa_lengths_kernel)$"
+      },
+      "semanticNodeIds": [
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.periphery.spec_sampling",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_combine_sampled_and_draft_tokens_kernel|_compute_local_logits_stats_kernel|_fill_num_accepted_kernel|_get_num_sampled_and_rejected_kernel|_scatter_num_accepted_kernel|_update_draft_inputs_kernel|build_verify_step_meta_kernel|pack_model_verify)$"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.linear.shared_down",
+      "priority": 40,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$",
+        "shapeRegex": "^\"?[^;]*;80,40,16,32(?:;|\"|$)"
+      },
+      "semanticNodeIds": [
+        "M5"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.moe.grouped_up",
+      "priority": 22,
+      "match": {
+        "opTypeRegex": "^(?:GroupedMatmul)$",
+        "shapeRegex": "^\"?[0-9]+,2560;128,80,80,16,32;"
+      },
+      "semanticNodeIds": [
+        "M3"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.moe.grouped_down",
+      "priority": 22,
+      "match": {
+        "opTypeRegex": "^(?:GroupedMatmul)$",
+        "shapeRegex": "^\"?[0-9]+,640;128,20,160,16,32;"
+      },
+      "semanticNodeIds": [
+        "M3"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy"
+    },
+    {
+      "id": "qwen.a3.workbook.F_LAYOUT",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:Cast #2|Fill #2|Slice #2|Slice #3|Slice #4|TensorMove #2|TensorMove #3|Transpose #2|Transpose #3|Transpose #4|Transpose #5|Transpose #6|Transpose #7|ZerosLike #2|ZerosLike #3)$"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.F_POINTWISE",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:Add #2)$"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.F_QUANT",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:DynamicQuant #2|DynamicQuant #3)$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.F_LINEAR",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:MatMulV2 #2|MatMulV2 #3|QuantBatchMatmulV3 #2|QuantBatchMatmulV3 #3)$"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.F_NORM",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:l2norm_fwd_kernel2 #2)$"
+      },
+      "semanticNodeIds": [
+        "F_NORM"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.Q4",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:_store_qsa_rows_kernel #2|_store_qsa_rows_kernel #3|_store_qsa_rows_kernel #4)$"
+      },
+      "semanticNodeIds": [
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.C_TP",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:hcom_allGather_ #2|hcom_reduceScatter_ #2)$"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.E0",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:TensorMove（GDN→MOE）|TensorMove（GDN含PLE→MOE）|TensorMove（QSA→MOE）)$"
+      },
+      "semanticNodeIds": [
+        "E0"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "qwen.a3.workbook.X0",
+      "priority": 48,
+      "match": {
+        "opTypeRegex": "^(?:输出头 / 采样准备（汇总）)$"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "migrated_legacy",
+      "note": "核时工作簿中的精确算子名称；保留来源行与折算核时。"
+    },
+    {
+      "id": "fallback.F_LINEAR",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^(?:MatMul|MatMulV2|MatMulV3|QuantBatchMatmul|QuantBatchMatmulV3)$"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "fallback.F_NORM",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^(?:GemmaRmsNorm|RmsNorm|l2norm_fwd_kernel2)$"
+      },
+      "semanticNodeIds": [
+        "F_NORM"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "fallback.F_REDUCE",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^(?:Cumsum|HistogramV2|ReduceSum)$"
+      },
+      "semanticNodeIds": [
+        "F_REDUCE"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "fallback.F_SELECT",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^Sort$"
+      },
+      "semanticNodeIds": [
+        "F_SELECT"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "fallback.F_ACTIVATION",
+      "priority": 100,
+      "match": {
+        "opTypeRegex": "^(?:Sigmoid|SwiGlu)$"
+      },
+      "semanticNodeIds": [
+        "F_ACTIVATION"
+      ],
+      "role": "framework",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "qwen.a3.gdn.preparation",
+      "priority": 95,
+      "match": {
+        "opTypeRegex": "^(?:_fused_gdn_prepare_rows_kernel|_prepare_gdn_kernel|fused_gdn_projection_prepare_kernel)$"
+      },
+      "semanticNodeIds": [
+        "G_PREP"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    },
+    {
+      "id": "qwen.a3.periphery.state",
+      "priority": 95,
+      "match": {
+        "opTypeRegex": "^(?:_aligned_indices_kernel|_apply_write_kernel|_cached_decode_kernel|_compact_pages|_compute_slot_mappings_kernel|_gather_block_tables_kernel|_gather_ssm_states_kernel|_mark_request_pages|_prepare_decode_inputs_kernel|_prepare_pos_seq_lens_kernel|_prepare_prefill_inputs_kernel|_prepare_rope_positions_kernel|_scatter_ssm_states_kernel|_token_request_mapping_kernel|_zero_kv_blocks_kernel|precopy_mamba_align_fused_kernel|preprocess_mamba_align_fused_kernel)$"
+      },
+      "semanticNodeIds": [
+        "X1"
+      ],
+      "role": "periphery",
+      "provenance": "migrated_legacy",
+      "afterSpans": true
+    }
+  ],
+  "preprocess": {
+    "superKernelPattern": "(?:start|end)_static_kernel_([A-Za-z0-9_]+?)_[0-9a-f]{32,}",
+    "contextIgnorePatterns": [
+      "^(?:HcclLaunchAicpuKernel|allgatherAicpuKernel|allreduceAicpuKernel|alltoallvAicpuKernel|broadcastAicpuKernel|receiveAicpuKernel|reduce_scatterAicpuKernel|sendAicpuKernel)$"
+    ],
+    "superKernelTypes": [
+      "SuperKernel"
+    ],
+    "superKernelMarkerPattern": "(?:start|end)_static_kernel_"
+  },
+  "spanRules": [
+    {
+      "id": "span.routed.dequant",
+      "startAnchorRule": "qwen.a3.moe.grouped_up",
+      "endAnchorRule": "qwen.a3.moe.grouped_down",
+      "match": {
+        "opTypeRegex": "^DequantSwigluQuant$",
+        "shapeRegex": "^\"?[0-9]+,1280;1280;[0-9]+;"
+      },
+      "fallbackSemanticNodeId": "M3"
+    },
+    {
+      "id": "span.shared.dequant",
+      "startAnchorRule": "qwen.a3.linear.shared_expert",
+      "endAnchorRule": "qwen.a3.linear.shared_down",
+      "match": {
+        "opTypeRegex": "^DequantSwigluQuant$",
+        "shapeRegex": "^\"?[0-9]+,1280;1280;[0-9]+;"
+      },
+      "fallbackSemanticNodeId": "M5"
+    },
+    {
+      "id": "span.ple.lookup",
+      "startAnchorRule": "qwen.a3.ple",
+      "endAnchorRule": "anchor.38",
+      "match": {
+        "opTypeRegex": "^(?:GatherV2|GatherV3)$",
+        "shapeRegex": "^\"?[0-9]+,[0-9]+;[0-9]+;1\"?$"
+      },
+      "fallbackSemanticNodeId": "P0"
+    },
+    {
+      "id": "span.qsa.norm",
+      "startAnchorRule": "linear.27",
+      "endAnchorRule": "qwen.a3.qsa.qkv",
+      "match": {
+        "opTypeRegex": "^(?:GemmaRmsNorm|RmsNorm)$",
+        "shapeRegex": "^\"?[0-9]+,(?:1|12),256;256\"?$"
+      },
+      "fallbackSemanticNodeId": "Q1"
+    },
+    {
+      "id": "span.gdn.projected_rows",
+      "startAnchorRule": "linear.29",
+      "endAnchorRule": "qwen.a3.gdn.conv",
+      "match": {
+        "opTypeRegex": "^(?:_fused_gdn_prepare_rows_kernel)$"
+      },
+      "fallbackSemanticNodeId": "G1"
+    },
+    {
+      "id": "span.routed.quant",
+      "startAnchorRule": "qwen.a3.moe.grouped_up",
+      "endAnchorRule": "qwen.a3.moe.grouped_down",
+      "match": {
+        "opTypeRegex": "^(?:SwigluGroupQuant)$",
+        "shapeRegex": "^\"?[0-9]+,1280;;1\"?$"
+      },
+      "fallbackSemanticNodeId": "M3"
+    },
+    {
+      "id": "span.shared.quant",
+      "startAnchorRule": "qwen.a3.linear.shared_expert",
+      "endAnchorRule": "qwen.a3.linear.shared_down",
+      "match": {
+        "opTypeRegex": "^(?:SwigluGroupQuant)$",
+        "shapeRegex": "^\"?[0-9]+,1280;;\"?$"
+      },
+      "fallbackSemanticNodeId": "M5"
+    },
+    {
+      "id": "span.moe.gate.moe.dispatch",
+      "startAnchorRule": "qwen.a3.moe.gate",
+      "endAnchorRule": "qwen.a3.moe.dispatch",
+      "match": {
+        "opTypeRegex": "^(?:MoeTokenPermute)$"
+      },
+      "fallbackSemanticNodeId": "M2"
+    },
+    {
+      "id": "span.moe.dispatch.moe.expert",
+      "startAnchorRule": "qwen.a3.moe.dispatch",
+      "endAnchorRule": "qwen.a3.moe.expert",
+      "match": {
+        "opTypeRegex": "^(?:MoeInitRouting|MoeInitRoutingV3)$"
+      },
+      "fallbackSemanticNodeId": "M2"
+    },
+    {
+      "id": "span.moe.expert.moe.combine",
+      "startAnchorRule": "qwen.a3.moe.expert",
+      "endAnchorRule": "qwen.a3.moe.combine",
+      "match": {
+        "opTypeRegex": "^(?:SwigluGroupQuant)$",
+        "shapeRegex": "^\"?[0-9]+,1280;;1\"?$"
+      },
+      "fallbackSemanticNodeId": "M3"
+    },
+    {
+      "id": "span.moe.combine.moe.merge",
+      "startAnchorRule": "qwen.a3.moe.combine",
+      "endAnchorRule": "qwen.a3.moe.merge",
+      "match": {
+        "opTypeRegex": "^(?:_dynamic_quant_and_gate_2560_kernel)$"
+      },
+      "fallbackSemanticNodeId": "M5"
+    },
+    {
+      "id": "span.gdn.conv.gdn.rec",
+      "startAnchorRule": "qwen.a3.gdn.conv",
+      "endAnchorRule": "qwen.a3.gdn.rec",
+      "match": {
+        "opTypeRegex": "^(?:_gather_ssm_states_kernel|l2norm_fwd_kernel2)$"
+      },
+      "fallbackSemanticNodeId": "G2"
+    },
+    {
+      "id": "span.gdn.rec.gdn.norm",
+      "startAnchorRule": "qwen.a3.gdn.rec",
+      "endAnchorRule": "qwen.a3.gdn.norm",
+      "match": {
+        "opTypeRegex": "^(?:_scatter_ssm_states_kernel)$"
+      },
+      "fallbackSemanticNodeId": "G3"
+    },
+    {
+      "id": "span.qsa.qkv.qsa.idx",
+      "startAnchorRule": "qwen.a3.qsa.qkv",
+      "endAnchorRule": "qwen.a3.qsa.idx",
+      "match": {
+        "opTypeRegex": "^(?:GemmaRmsNorm|RmsNorm)$",
+        "shapeRegex": "^\"?[0-9]+,(?:1|12),256;256\"?$"
+      },
+      "fallbackSemanticNodeId": "Q1"
+    },
+    {
+      "id": "span.qsa.idx.qsa.attn",
+      "startAnchorRule": "qwen.a3.qsa.idx",
+      "endAnchorRule": "qwen.a3.qsa.attn",
+      "match": {
+        "opTypeRegex": "^(?:_apply_write_kernel|_compute_slot_mappings_kernel|_gather_block_tables_kernel)$"
+      },
+      "fallbackSemanticNodeId": "Q4"
+    },
+    {
+      "id": "span.qsa.attn.qsa.out",
+      "startAnchorRule": "qwen.a3.qsa.attn",
+      "endAnchorRule": "qwen.a3.qsa.out",
+      "match": {
+        "opTypeRegex": "^(?:Sigmoid)$",
+        "shapeRegex": "^\"?[0-9]+,(?:1536|3072)\"?$"
+      },
+      "fallbackSemanticNodeId": "Q6"
+    }
+  ],
+  "knownResiduals": [],
+  "minMappedTimePct": 95,
+  "hardwareAliases": [
+    "A3",
+    "910A3",
+    "Ascend 910A3",
+    "昇腾910A3"
+  ]
+}

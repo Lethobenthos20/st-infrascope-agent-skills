@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "modelId",
+    "dialect",
+    "ontologyVersion",
+    "baseRuleSha256",
+    "rulePackVersion",
+    "rules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "ks-rule-patch/1"
+    },
+    "modelId": {
+      "type": "string"
+    },
+    "dialect": {
+      "type": "string"
+    },
+    "ontologyVersion": {
+      "type": "string"
+    },
+    "baseRuleSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rulePackVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://kernelscope.local/schemas/mapping-rule-pack.v1.json#/properties/rules/items"
+      }
+    }
+  }
+}

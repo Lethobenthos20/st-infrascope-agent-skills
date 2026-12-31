@@ -1,0 +1,447 @@
+{
+  "schemaVersion": "ks-rulepack/1",
+  "modelId": "qwen38-next",
+  "ontologyVersion": "1.1.1",
+  "dialect": "cuda_h20",
+  "hardwareAliases": [
+    "H20",
+    "NVIDIA H20"
+  ],
+  "rulePackVersion": "1.1.0",
+  "rules": [
+    {
+      "id": "cuda-h20.linear.nvjet",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^nvjet_sm90_tst_(?:128x136_64x6_2x1_v_bz_TNT|128x24_64x11_4x1_v_bz_TNT|128x40_64x10_2x1_v_bz_TNT|128x40_64x10_4x1_v_bz_TNT|128x48_64x9_4x1_v_bz_TNT|192x24_64x7_4x1_v_bz_TNT|192x72_64x6_1x2_h_bz_TNT|192x72_64x6_2x1_v_bz_TNT|192x72_64x6_4x1_v_bz_TNT|64x16_64x16_1x2_h_bz_splitK_TNT|64x16_64x16_4x1_v_bz_TNT|64x24_64x16_1x1_h_bz_splitK_TNT|64x24_64x16_4x1_v_bz_TNT|64x40_64x16_1x2_h_bz_splitK_TNT|64x48_64x15_4x1_v_bz_TNT|64x8_64x16_1x4_h_bz_TNT|64x8_64x16_2x1_v_bz_TNT|64x8_64x16_4x1_v_bz_TNT|80x64_64x11_2x1_v_bz_splitK_TNN|8x64_64x16_2x1_v_bz_TNN)$"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "note": "五个窗口中的 SM90 GEMM 实例。tile 名不包含层或投影用途。"
+    },
+    {
+      "id": "cuda-h20.linear.gemv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^std::enable_if<!\\(false\\), void>::type internal::gemvx::kernel<"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.linear.dot",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void dot_kernel<[^>]+cublasDotParams<"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.reduce.split-k",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void (?:cublasLt::splitKreduce_kernel|reduce_1Block_kernel)<"
+      },
+      "semanticNodeIds": [
+        "F_REDUCE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.copy",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:memcpy32_post|Memset \\(Device\\))$"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.copy-functor",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void at::native::(?:elementwise_kernel<\\d+, \\d+, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda\\(|unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda\\(|vectorized_elementwise_kernel<\\d+, at::native::bfloat16_copy_kernel_cuda\\(|\\(anonymous namespace\\)::CatArrayBatchedCopy_vectorized<)"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.pointwise-mul",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void at::native::elementwise_kernel<\\d+, \\d+, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<[^>]+at::native::binary_internal::MulFunctor<"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.pointwise",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void at::native::vectorized_elementwise_kernel<\\d+, at::native::(?:CUDAFunctor(?:OnSelf)?_add<|FillFunctor<|rsqrt_kernel_cuda\\(|\\(anonymous namespace\\)::pow_tensor_scalar_kernel_impl<)"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.norm",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_grouped_gemma_rmsnorm_kernel$"
+      },
+      "semanticNodeIds": [
+        "F_NORM"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.mean",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void at::native::reduce_kernel<\\d+, \\d+, at::native::ReduceOp<[^>]*at::native::MeanOps<"
+      },
+      "semanticNodeIds": [
+        "F_REDUCE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.select",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_argmax_(?:partial|finish)$|void vllm::(?:filtered_topk::FilteredTopKUnifiedKernel|cooperative::cooperative_topk_cs2)<)"
+      },
+      "semanticNodeIds": [
+        "F_SELECT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "note": "通用筛选核可用于索引、路由或采样。"
+    },
+    {
+      "id": "cuda-h20.framework.activation",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void (?:at::native::vectorized_elementwise_kernel<\\d+, at::native::sigmoid_kernel_cuda\\(|vllm::act_and_mul_kernel<)"
+      },
+      "semanticNodeIds": [
+        "F_ACTIVATION"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.framework.quant",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void per_token_group_quant_8bit_register_kernel<|^(?:per_token_group_quant)$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.comm.lamport",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::mnnvl_lamport_(?:all_gather|reduce_scatter_kernel)<"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.comm.all-reduce",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void flashinfer::trtllm_mnnvl_allreduce::(?:twoshotAllreduceKernel|oneshotAllreduceFusionKernel)<"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.comm.nccl",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^ncclDevKernel_(?:AllGather|ReduceScatter|AllReduce)(?:_[a-z\\d]+)?_(?:RING|TREE)\\(|^(?:ncclDevKernel_(?:AllReduce|AllGather|ReduceScatter)(?:_SUM)?|lamport_(?:reduce_scatter|all_gather))$"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.comm.exchange",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^ncclDevKernel_(?:SendRecv|AllToAll)(?:_[A-Za-z0-9]+)*\\(|^(?:ncclDevKernel_(?:SendRecv|AllToAll))$"
+      },
+      "semanticNodeIds": [
+        "C_EP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.boundary.hc",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_hc_(?:combine(?:_norm)?|gate_mix|silu)_kernel$"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.boundary.hc-down",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_hc_down_silu_mmaHcDownSiluMma_object_at__tensorptrbf16_gmem_align16_o_i64_div81_tensorptrbf16_gmem_align16_o_i64_div81_tensorptr_0$"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.ple.lookup",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_(?:ple_ngram_ids|lookup_ple_embedding_from_pinned)_kernel$"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.ple.update",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_ple_(?:gate|conv|conv_writeback)_kernel$"
+      },
+      "semanticNodeIds": [
+        "P1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.gdn.conv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_causal_conv1d_update_kernel|causal_conv1d)$"
+      },
+      "semanticNodeIds": [
+        "G2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.gdn.postconv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void \\(anonymous namespace\\)::gdn_decode_post_conv_mtp_kernel<"
+      },
+      "semanticNodeIds": [
+        "G2",
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "H20 执行链明确标为卷积后门控与状态递推的融合核。"
+    },
+    {
+      "id": "cuda-h20.qsa.index",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_qsa_mqa_paged_uniform_kernel|lightning_index)$"
+      },
+      "semanticNodeIds": [
+        "Q3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.qsa.prepare",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_qsa_prepare_kernel$"
+      },
+      "semanticNodeIds": [
+        "Q2",
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "H20 执行链保留 Q2/Q4 的融合标记，核时只计一次。"
+    },
+    {
+      "id": "cuda-h20.qsa.indices",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_expand_qsa_indices_kernel$"
+      },
+      "semanticNodeIds": [
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.qsa.attention",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_qsa_(?:sparse_paged_gqa_splitk|merge_splitk)_kernel|sparse_attn|sparse_attention|flash_fwd)$"
+      },
+      "semanticNodeIds": [
+        "Q5"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.moe.router",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::topkGating<|^(?:topk_softmax)$"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.moe.dispatch",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::(?:count_and_sort_expert_tokens_kernel|moe_align_block_size_kernel)<|^(?:moe_align_block)$"
+      },
+      "semanticNodeIds": [
+        "M2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.moe.expert",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:fused_moe_kernel|grouped_gemm|grouped_mm|moe_gemm)$"
+      },
+      "semanticNodeIds": [
+        "M3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.moe.combine",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::moe_sum_vec_dynamic_kernel<"
+      },
+      "semanticNodeIds": [
+        "M4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "H20 标注 M4；该核按路由权重汇合专家 token。"
+    },
+    {
+      "id": "cuda-h20.periphery.vocab",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::vocab_embedding::vocab_parallel_embedding_kernel<"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.periphery.draft",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_update_draft_inputs_kernel$"
+      },
+      "semanticNodeIds": [
+        "X1"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h20.legacy.recurrence",
+      "priority": 50,
+      "match": {
+        "opTypeRegex": "^(?:gated_delta|gdn_recurrent|gating_delta_rule_update)$"
+      },
+      "semanticNodeIds": [
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy",
+      "note": "接受旧规则声明的短符号；完整的提供方符号与实测签名由高优先级规则处理。"
+    },
+    {
+      "id": "cuda-h20.legacy.rope",
+      "priority": 50,
+      "match": {
+        "opTypeRegex": "^(?:rotary|rope_kernel)$"
+      },
+      "semanticNodeIds": [
+        "Q1"
+      ],
+      "role": "compute",
+      "provenance": "migrated_legacy",
+      "note": "接受旧规则声明的短符号；完整的提供方符号与实测签名由高优先级规则处理。"
+    }
+  ],
+  "preprocess": {
+    "contextIgnorePatterns": []
+  },
+  "spanRules": [],
+  "minMappedTimePct": 95
+}

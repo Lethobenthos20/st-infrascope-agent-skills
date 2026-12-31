@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "description": "完全合成的张量账本，非真实模型或设备结果。reference 与 target 为替代方案；weights 是一个 MoE 组的矩阵条件值。",
+  "entries": [
+    {"name": "Two GDN states", "storage_id": "gdn", "kind": "cache", "scope": "target-logical-cache", "placement": "npu", "shape": [2, 6, 96, 128], "bits": 32, "count": 2},
+    {"name": "GQA K and V", "storage_id": "kv", "kind": "cache", "scope": "target-logical-cache", "placement": "npu", "shape": [2, 10, 2, 64], "bits": 16, "count": 2},
+    {"name": "Completed index K blocks", "storage_id": "compressed", "kind": "cache", "scope": "target-logical-cache", "placement": "npu", "shape": [2, 2, 32], "bits": 16},
+    {"name": "Raw ring capacity unknown", "storage_id": "ring", "kind": "cache", "scope": "target-logical-cache", "placement": "npu", "shape": null, "bits": 16},
+    {"name": "Reference full raw index K only", "storage_id": "reference-raw", "kind": "cache", "scope": "reference-index-only", "placement": "npu", "shape": [2, 10, 32], "bits": 16},
+    {"name": "Four routed + one shared expert, three equal-sized matrices each (BF16 assumption)", "storage_id": "rank-experts", "kind": "weight", "scope": "rank0-expert-matrices-only", "placement": "npu", "shape": [128, 64], "bits": 16, "count": 15},
+    {"name": "PLE table, one CPU copy", "storage_id": "ple", "kind": "weight", "scope": "one-table-copy", "placement": "cpu", "shape": [1000, 32], "bits": 16}
+  ],
+  "delta_cases": [{"name": "non-square grouped readout", "state": [2, 6, 96, 128], "query": [2, 3, 2, 96]}],
+  "compression_cases": [{"name": "separate four-token chunk example", "past": 6, "current": 4, "ratio": 4}]
+}

@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kernelscope.local/schemas/mapping-rule-pack.v1.json",
+  "title": "KernelScope MappingRulePack v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "modelId",
+    "ontologyVersion",
+    "dialect",
+    "rulePackVersion",
+    "rules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "ks-rulepack/1"
+    },
+    "modelId": {
+      "type": "string"
+    },
+    "ontologyVersion": {
+      "type": "string"
+    },
+    "dialect": {
+      "type": "string",
+      "description": "e.g. ascend_a3, ascend_a5, cuda_h20, sim_v1"
+    },
+    "hardwareAliases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "rulePackVersion": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "match",
+          "semanticNodeIds",
+          "role",
+          "provenance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "default": 100
+          },
+          "match": {
+            "type": "object",
+            "properties": {
+              "opTypeRegex": {
+                "type": "string"
+              },
+              "opNameRegex": {
+                "type": "string"
+              },
+              "shapeRegex": {
+                "type": "string"
+              },
+              "phases": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "P",
+                    "D"
+                  ]
+                }
+              }
+            },
+            "minProperties": 1,
+            "additionalProperties": false
+          },
+          "semanticNodeIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "role": {
+            "enum": [
+              "compute",
+              "comm",
+              "framework",
+              "periphery"
+            ]
+          },
+          "provenance": {
+            "enum": [
+              "human_verified",
+              "agent_proposed",
+              "migrated_legacy"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "afterSpans": {
+            "type": "boolean",
+            "description": "Resolve this single-row fallback only after eligible sequence spans have been assigned."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "preprocess": {
+      "type": "object",
+      "properties": {
+        "superKernelPattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "superKernelTypes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "superKernelMarkerPattern": { "type": "string", "minLength": 1 },
+        "contextIgnorePatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Regexes for execution-context wrappers (e.g. HCCL AICPU) excluded from effective kernel time."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "spanRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startAnchorRule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endAnchorRule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fallbackSemanticNodeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "match": {
+            "type": "object",
+            "properties": {
+              "opTypeRegex": {
+                "type": "string"
+              },
+              "opNameRegex": {
+                "type": "string"
+              },
+              "shapeRegex": {
+                "type": "string"
+              },
+              "phases": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "P",
+                    "D"
+                  ]
+                }
+              }
+            },
+            "minProperties": 1,
+            "additionalProperties": false
+          },
+          "role": {
+            "enum": [
+              "compute",
+              "comm",
+              "framework",
+              "periphery"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "startAnchorRule",
+          "endAnchorRule",
+          "fallbackSemanticNodeId",
+          "match"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "knownResiduals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "minMappedTimePct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "additionalProperties": false
+}

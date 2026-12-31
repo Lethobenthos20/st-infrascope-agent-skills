@@ -1,0 +1,4 @@
+interface:
+  display_name: "Discover vLLM-Ascend Runtime & Native Maps"
+  short_description: "只读探测运行中 vLLM-Ascend 服务的源码版本、/proc/pid/maps 动态库哈希、OPP 顺序与 PD 拓扑"
+  default_prompt: "请按 discover-vllm-ascend-runtime 对当前运行中的服务做只读环境体检，核验实际加载的 vllm/vllm-ascend 版本、/proc/<pid>/maps 自定义 .so 哈希与 PD/通信拓扑。"

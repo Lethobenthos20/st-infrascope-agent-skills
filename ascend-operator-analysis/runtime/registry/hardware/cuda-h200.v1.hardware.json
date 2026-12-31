@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "ks-hardware/1",
+  "hardwareId": "cuda-h200",
+  "displayName": "NVIDIA H200 SXM (Single GPU)",
+  "dialect": "cuda_h200",
+  "scope": "per_logical_rank",
+  "diesPerPhysicalCard": 1,
+  "aicCores": 132,
+  "aivCores": 132,
+  "nominalFreqMHz": 1980,
+  "hbmBandwidthGBps": 4800,
+  "hbmCapacityGB": 141,
+  "interconnectBandwidthGBps": 900,
+  "hardwareAliases": [
+    "H200",
+    "CUDA H200",
+    "NVIDIA H200",
+    "cuda_h200"
+  ],
+  "opsPerCyclePerCore": {
+    "bf16": 3784.0,
+    "fp16": 3784.0,
+    "fp8": 7568.0,
+    "int8": 7568.0,
+    "w4a8": 7568.0,
+    "mxfp8": 7568.0,
+    "mxfp4": 15136.0,
+    "vfmaFp32": 256.0,
+    "vaddBf16": 128.0
+  },
+  "cubePeaksTflops": {
+    "bf16": 989,
+    "fp16": 989,
+    "fp8": 1979,
+    "int8": 1979,
+    "w4a8": 1979,
+    "a8w4": 1979,
+    "mxfp8": 1979,
+    "mxfp4": 3958
+  },
+  "vectorPeaksTflops": {
+    "fp32": 66.9,
+    "bf16": 33.45
+  },
+  "referenceSource": "NVIDIA H200 SXM per_logical_rank specification (989 TFLOPS BF16 / 1979 TFLOPS FP8, 141 GB, 4.8 TB/s HBM3e)"
+}

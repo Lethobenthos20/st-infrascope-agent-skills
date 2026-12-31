@@ -1,0 +1,4 @@
+interface:
+  display_name: "Triton Ascend 算子优化"
+  short_description: "基于真实负载和精度门禁迭代优化昇腾 Triton 与 TLA 算子"
+  default_prompt: "用 $triton-ascend-optimize 分析当前昇腾算子的瓶颈，验证一轮优化并记录收益、回退条件和下一步。"

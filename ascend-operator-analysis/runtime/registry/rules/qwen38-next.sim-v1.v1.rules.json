@@ -1,0 +1,438 @@
+{
+  "schemaVersion": "ks-rulepack/1",
+  "modelId": "qwen38-next",
+  "ontologyVersion": "1.1.1",
+  "dialect": "sim_v1",
+  "hardwareAliases": [
+    "simulation"
+  ],
+  "rulePackVersion": "1.1.0",
+  "rules": [
+    {
+      "id": "sim-v1.ple.lookup",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^aten\\.embedding\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"bfloat16\\[\\s*320001536\\s*,\\s*160\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "76 个仿真场景中，N-gram 表按组取 160 维子向量。词表复用相同的 aten 运算。"
+    },
+    {
+      "id": "sim-v1.ple.input-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.static_quant_linear_int4\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"[^\"]+\"\\s*,\\s*\"int8\\[\\s*1280\\s*,\\s*12800\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.gdn.input-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.static_quant_linear_int4\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"[^\"]+\"\\s*,\\s*\"int8\\[\\s*1280\\s*,\\s*(?:16480|8240|4120)\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "G1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "三个输出宽度对应仿真中实测的张量并行分片。"
+    },
+    {
+      "id": "sim-v1.qsa.input-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.static_quant_linear_int4\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"[^\"]+\"\\s*,\\s*\"int8\\[\\s*1280\\s*,\\s*(?:13312|6656|3584)\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "Q1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.shared-gate-up",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.static_quant_linear_int4\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"[^\"]+\"\\s*,\\s*\"int8\\[\\s*1280\\s*,\\s*1281\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "M5"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.shared-down",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.static_quant_linear_int4\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"[^\"]+\"\\s*,\\s*\"int8\\[\\s*320\\s*,\\s*2560\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "M5"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.router-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^aten\\.mm\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"[^\"]+\"\\s*,\\s*\"bfloat16\\[\\s*2560\\s*,\\s*512\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.router-topk",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^aten\\.topk\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"float32\\[\\s*\\d+\\s*,\\s*512\\s*\\]\"\\s*,\\s*10\\s*[\\],]"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "路由器对 512 个专家分数选 10 个。"
+    },
+    {
+      "id": "sim-v1.qsa.index-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^aten\\.mm\\.default$",
+        "shapeRegex": "^\\s*\\{\\s*\"in\"\\s*:\\s*\\[\\s*\"[^\"]+\"\\s*,\\s*\"bfloat16\\[\\s*2560\\s*,\\s*(?:640|384|256)\\s*\\]\""
+      },
+      "semanticNodeIds": [
+        "Q2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.ple.hash",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.qwen4_ngram_hash\\.default$"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.ple.history",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.qwen4_ple_(?:gate|short_conv)\\.default$"
+      },
+      "semanticNodeIds": [
+        "P1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.mtp.input-update",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^tensor_cast\\.shift_and_update_input_ids\\.default$"
+      },
+      "semanticNodeIds": [
+        "X1"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.gdn.conv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:(?:tensor_cast\\.linear_attn_(?:causal_conv|fused_gdn_gating)\\.default|causal_conv)|linear_attn_fused_gdn_gating)$"
+      },
+      "semanticNodeIds": [
+        "G2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.gdn.delta",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.linear_attn_chunk_gated_delta_rule\\.default|gated_delta|chunk_delta)$"
+      },
+      "semanticNodeIds": [
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.gdn.output-norm",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.linear_attn_gated_rmsnorm\\.default|linear_attn_gated_rmsnorm)$"
+      },
+      "semanticNodeIds": [
+        "G4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.qsa.attention",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.qsa_sparse_attention\\.default|qsa_sparse_attention)$"
+      },
+      "semanticNodeIds": [
+        "Q5"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.qsa.index",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.(?:qsa_indexer|lightning_index)\\.default|lightning_index|qsa_indexer)$"
+      },
+      "semanticNodeIds": [
+        "Q3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.qsa.cache",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.(?:siso_)?reshape_and_cache\\.default|reshape_and_cache)$"
+      },
+      "semanticNodeIds": [
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.qsa.rope",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.(?:fused_rope|mrope|rotary)\\.default|mrope|rotary|fused_rope)$"
+      },
+      "semanticNodeIds": [
+        "Q1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.route",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.(?:gating_topk|moe_gating)\\.default|gating_top|moe_gating)$"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.dispatch",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.init_routing_v2\\.default|init_routing)$"
+      },
+      "semanticNodeIds": [
+        "M2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.expert",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.grouped_matmul_quant_int4(?:_swiglu)?\\.default|grouped_matmul)$"
+      },
+      "semanticNodeIds": [
+        "M3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.moe.combine",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.unpermute_tokens\\.default|unpermute_tokens)$"
+      },
+      "semanticNodeIds": [
+        "M4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.boundary.hc",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.hc_gated_stream_mean\\.default|hc_gated_stream_mean)$"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.comm.ep",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.all_to_all\\.default|all_to_all)$"
+      },
+      "semanticNodeIds": [
+        "C_EP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.comm.tp",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.(?:all_reduce|all_gather|reduce_scatter)\\.default|all_reduce|all_gather|reduce_scatter)$"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.framework.linear",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:aten\\.(?:mm|bmm)|tensor_cast\\.static_quant_linear_int4)\\.default$"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "note": "相同权重格式与输出形状可跨子块复用，未确权时保留矩阵乘职责。"
+    },
+    {
+      "id": "sim-v1.framework.norm",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.(?:grouped_rmsnorm|rms_norm)\\.default|grouped_rmsnorm)$"
+      },
+      "semanticNodeIds": [
+        "F_NORM"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.framework.quant",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.dynamic_quantize_symmetric\\.default|dynamic_quantize)$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.framework.activation",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:tensor_cast\\.(?:silu|swiglu)|aten\\.sigmoid)\\.default$"
+      },
+      "semanticNodeIds": [
+        "F_ACTIVATION"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.framework.reduce",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^aten\\.(?:amax\\.default|mean\\.dim|sum\\.dim_IntList)$"
+      },
+      "semanticNodeIds": [
+        "F_REDUCE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.framework.select",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^aten\\.(?:argmax|topk)\\.default$"
+      },
+      "semanticNodeIds": [
+        "F_SELECT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.framework.layout",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:(?:aten\\.(?:embedding|cat|clone|repeat|copy|select_scatter|slice_scatter)\\.default|aten\\.index\\.Tensor|prims\\.(?:device_put|convert_element_type)\\.default|tensor_cast\\.cat\\.default)|embedding)$"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "sim-v1.framework.pointwise",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^aten\\.(?:(?:add|mul|div|sub)\\.Tensor|pow\\.Tensor_Scalar|(?:exp|rsqrt|cos|sin)\\.default)$"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    }
+  ],
+  "preprocess": {
+    "contextIgnorePatterns": []
+  },
+  "spanRules": [],
+  "minMappedTimePct": 95
+}

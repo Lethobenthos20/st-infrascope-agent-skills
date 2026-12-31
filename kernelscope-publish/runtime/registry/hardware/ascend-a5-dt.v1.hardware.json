@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "ks-hardware/1",
+  "hardwareId": "ascend-a5-dt",
+  "displayName": "Ascend 950DT / A5 DT (Atlas 850E)",
+  "dialect": "ascend_a5",
+  "scope": "per_logical_rank",
+  "diesPerPhysicalCard": 1,
+  "aicCores": 32,
+  "aivCores": 64,
+  "nominalFreqMHz": 1650,
+  "hbmBandwidthGBps": 4000,
+  "hbmCapacityGB": 144,
+  "interconnectBandwidthGBps": 2000,
+  "hardwareAliases": [
+    "A5 DT",
+    "A5-DT",
+    "A5DT",
+    "Ascend A5 DT",
+    "Ascend 950DT",
+    "Ascend950DT",
+    "950DT",
+    "Atlas 850E",
+    "850E",
+    "ascend-a5-dt",
+    "ascend_a5_dt"
+  ],
+  "opsPerCyclePerCore": {
+    "bf16": 8192,
+    "fp16": 8192,
+    "fp8": 16384,
+    "int8": 16384,
+    "w4a8": 16384,
+    "mxfp8": 16384,
+    "mxfp4": 32768,
+    "vfmaFp32": 512,
+    "vaddBf16": 256
+  },
+  "cubePeaksTflops": {
+    "bf16": 432.5376,
+    "fp16": 432.5376,
+    "fp8": 865.0752,
+    "int8": 865.0752,
+    "w4a8": 865.0752,
+    "a8w4": 865.0752,
+    "mxfp8": 865.0752,
+    "mxfp4": 1730.1504
+  },
+  "vectorPeaksTflops": {
+    "fp32": 54.0672,
+    "bf16": 27.0336
+  },
+  "referenceSource": "Huawei Ascend 950DT (A5 DT / Atlas 850E, HiZQ 2.0 HBM) official per_logical_rank spec: 32 AIC / 64 AIV @ 1650 MHz (same Ascend 950 Die as 950PR), 144 GB HBM, 4000 GB/s (4.0 TB/s) HBM bandwidth, 2000 GB/s (2 TB/s) UB 2.0 interconnect; 8-card Atlas 850E = 14.2 PFLOPS @ MXFP4 (~1.775 PFLOPS/card, matching 1730.15 TFLOPS pure-Cube @ 1650 MHz)"
+}

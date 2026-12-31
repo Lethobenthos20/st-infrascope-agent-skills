@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "ks-rulepack/1",
+  "modelId": "qwen38-next",
+  "ontologyVersion": "1.1.1",
+  "dialect": "cuda_h200",
+  "hardwareAliases": [
+    "H200",
+    "NVIDIA H200"
+  ],
+  "rulePackVersion": "1.1.0",
+  "rules": [
+    {
+      "id": "cuda-h200.linear.nvjet",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^nvjet_sm90_tst_(?:112x128_64x7_1x2_h_bz_splitK_TNN|128x208_64x5_2x1_v_bz_coopA_TNT|128x272_64x4_2x1_v_bz_coopA_TNT|128x88_64x7_4x1_v_bz_TNT|256x128_64x4_2x1_v_bz_coopA_TNT|64x32_64x16_2x4_h_bz_splitK_TNT|64x48_64x15_1x2_h_bz_TNT|64x48_64x15_4x2_h_bz_TNT|64x8_64x16_2x1_v_bz_TNT|64x8_64x16_2x4_h_bz_TNT|8x64_64x16_4x2_h_bz_TNN)$"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "note": "汇总表中的 SM90 GEMM 实例不能证明物理层或业务投影。"
+    },
+    {
+      "id": "cuda-h200.framework.reduce",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void cublasLt::splitKreduce_kernel<32, 16, int, floa\\.\\.\\.$"
+      },
+      "semanticNodeIds": [
+        "F_REDUCE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.framework.select",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::filtered_topk::FilteredTopKUnifiedKernel<\\.\\.\\.$"
+      },
+      "semanticNodeIds": [
+        "F_SELECT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "note": "汇总表截断的符号仅能证明 Top-K 选择；缺少索引器、专家路由及物理层证据。"
+    },
+    {
+      "id": "cuda-h200.framework.activation",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bf\\.\\.\\.$"
+      },
+      "semanticNodeIds": [
+        "F_ACTIVATION"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.framework.pointwise",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:void at::native::elementwise_kernel<128, 4, at::nati\\.\\.\\.|void at::native::vectorized_elementwise_kernel<8, at\\.\\.\\.)$"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "note": "归档在模板参数中途截断，只能确认逐元素执行形式。"
+    },
+    {
+      "id": "cuda-h200.framework.quant",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void per_token_group_quant_8bit_register_kernel<c10:\\.\\.\\.$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.comm.collective",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:ncclDevKernel_AllGather_RING\\(ncclDevKernelArgsStorag\\.\\.\\.|ncclDevKernel_AllReduce_u8_RING\\(ncclDevKernelArgsSto\\.\\.\\.|void flashinfer::trtllm_mnnvl_allreduce::twoshotAllr\\.\\.\\.|void vllm::cross_device_reduce_2stage<__nv_bfloat16,\\.\\.\\.)$"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.boundary.hc",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_hc_combine_norm_kernel|_hc_gate_mix_kernel|_hc_silu_kernel)$"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.gdn.conv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_causal_conv1d_update_kernel$"
+      },
+      "semanticNodeIds": [
+        "G2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.gdn.delta",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:fused_recurrent_gated_delta_rule_packed_decode_kerne\\.\\.\\.|fused_sigmoid_gating_delta_rule_update_kernel)$"
+      },
+      "semanticNodeIds": [
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.qsa.index",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_qsa_mqa_paged_prefill_kernel|_qsa_mqa_paged_uniform_kernel)$"
+      },
+      "semanticNodeIds": [
+        "Q3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.qsa.attention",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_qsa_sparse_paged_gqa_splitk_kernel$"
+      },
+      "semanticNodeIds": [
+        "Q5"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.moe.router",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::topkGating<16, 512, 4, 16, 32, int, \\.\\.\\.$"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.moe.dispatch",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:void vllm::moe::count_and_sort_expert_tokens_kernel<\\.\\.\\.|void vllm::moe::moe_align_block_size_kernel<int>\\(int\\.\\.\\.)$"
+      },
+      "semanticNodeIds": [
+        "M2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.moe.expert",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^fused_moe_kernel$"
+      },
+      "semanticNodeIds": [
+        "M3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "cuda-h200.moe.combine",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::moe_sum_vec_dynamic_kernel<c10::BFlo\\.\\.\\.$"
+      },
+      "semanticNodeIds": [
+        "M4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    }
+  ],
+  "preprocess": {
+    "contextIgnorePatterns": [
+      "^cuLaunchKernelEx$"
+    ]
+  },
+  "spanRules": [],
+  "minMappedTimePct": 95
+}

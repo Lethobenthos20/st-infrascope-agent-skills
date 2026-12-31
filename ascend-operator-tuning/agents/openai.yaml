@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ascend Operator & Fusion Tuning"
+  short_description: "昇腾算子调优、AscendC/ACLNN/TileLang 融合核实现与图内外系统协同加速"
+  default_prompt: "请按 ascend-operator-tuning 技能审计当前算子或推理链路瓶颈，避开波次悬崖与负优化陷阱并给出可验证的实现优化方案。"

@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "ks-semantic-ir/2"
+    },
+    "seriesId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceKind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modelId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ontologyVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dialect": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rulePackVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conservation": {
+      "type": "object",
+      "properties": {
+        "passed": {
+          "const": true
+        },
+        "totalEffectiveUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "accountedUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "residualUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ignoredContextUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ignoredContextCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "passed",
+        "totalEffectiveUs",
+        "accountedUs",
+        "residualUs",
+        "ignoredContextUs",
+        "ignoredContextCount"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "mappedCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmappedCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unregisteredCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mappedTimePct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "roleBreakdownUs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "mappedCalls",
+        "unmappedCalls",
+        "unregisteredCalls",
+        "mappedTimePct",
+        "roleBreakdownUs"
+      ]
+    },
+    "atomicBuckets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "families": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "us": {
+            "type": "number",
+            "minimum": 0
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "opType": {
+                  "type": "string"
+                },
+                "opName": {
+                  "type": "string"
+                },
+                "shape": {
+                  "type": "string"
+                },
+                "us": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "calls": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "opType",
+                "opName",
+                "shape",
+                "us",
+                "calls"
+              ]
+            }
+          }
+        },
+        "required": [
+          "atoms",
+          "families",
+          "us",
+          "details"
+        ]
+      }
+    },
+    "unknownDetails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "opType": {
+            "type": "string"
+          },
+          "opName": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "us": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "opType",
+          "opName",
+          "shape",
+          "us",
+          "calls"
+        ]
+      }
+    },
+    "unmappedContext": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "opType": {
+            "type": "string"
+          },
+          "opName": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "us": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "opType",
+          "opName",
+          "shape",
+          "us",
+          "calls"
+        ]
+      }
+    },
+    "views": {
+      "type": "object",
+      "properties": {
+        "main": {
+          "$ref": "#/$defs/scopeView"
+        },
+        "mtp": {
+          "$ref": "#/$defs/scopeView"
+        },
+        "periphery": {
+          "$ref": "#/$defs/scopeView"
+        },
+        "all": {
+          "$ref": "#/$defs/scopeView"
+        }
+      },
+      "required": [
+        "main",
+        "mtp",
+        "periphery",
+        "all"
+      ],
+      "additionalProperties": false
+    },
+    "assignments": {
+      "description": "One record per effective source row. Histogram inputs preserve their count and may lack physical layer ownership. Family values are registry IDs. Unknown calls use __UNKNOWN__.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rowId",
+          "phase",
+          "canonicalFamily",
+          "role",
+          "opType",
+          "opName",
+          "shape",
+          "executionScope",
+          "owningLayerFamily",
+          "layerId",
+          "atoms",
+          "calls",
+          "us"
+        ],
+        "properties": {
+          "rowId": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "canonicalFamily": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "opType": {
+            "type": "string"
+          },
+          "opName": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "executionScope": {
+            "enum": [
+              "main",
+              "mtp",
+              "periphery"
+            ]
+          },
+          "owningLayerFamily": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "layerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "us": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "seriesId",
+    "sourceKind",
+    "modelId",
+    "ontologyVersion",
+    "dialect",
+    "rulePackVersion",
+    "conservation",
+    "coverage",
+    "atomicBuckets",
+    "unknownDetails",
+    "unmappedContext",
+    "views",
+    "assignments"
+  ],
+  "$id": "https://kernelscope.local/schemas/semantic-ir.v2.json",
+  "title": "KernelScope SemanticIR v2",
+  "$defs": {
+    "scopeView": {
+      "type": "object",
+      "required": [
+        "totalUs",
+        "layer",
+        "canonical"
+      ],
+      "properties": {
+        "totalUs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "layer": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "canonical": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

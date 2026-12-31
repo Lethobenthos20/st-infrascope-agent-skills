@@ -1,0 +1,1318 @@
+{
+  "schema_version": 2,
+  "description": "Synthetic complete GQA decoder semantic example. All linear layers bias-free; norm statistics FP32, outputs BF16. Not evidence for any real model.",
+  "symbols": {
+    "B": "batch",
+    "T": "current length",
+    "P": "previous length",
+    "L": "P+T"
+  },
+  "sources": [
+    {
+      "id": "SYN",
+      "kind": "synthetic",
+      "location": "example-graph.json: declared synthetic equations; not a real model",
+      "revision": "synthetic-v2"
+    }
+  ],
+  "expected_layer_count": 2,
+  "variants": [
+    {
+      "id": "gqa-dense",
+      "layer_indices": [
+        0,
+        1
+      ],
+      "graph": "decoder",
+      "evidence": [
+        "SYN"
+      ]
+    }
+  ],
+  "graphs": [
+    {
+      "id": "decoder",
+      "scope": "decoder",
+      "nodes": [
+        {
+          "id": "X",
+          "kind": "input",
+          "op": "hidden input",
+          "formula": "",
+          "inputs": {},
+          "outputs": {
+            "x": {
+              "tensor": "x",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "N1",
+          "kind": "operator",
+          "op": "RMSNorm",
+          "formula": "rms_norm(x); statistics FP32; return BF16",
+          "inputs": {
+            "x": {
+              "tensor": "x",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "u": {
+              "tensor": "u",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "norm1"
+          ]
+        },
+        {
+          "id": "Q",
+          "kind": "operator",
+          "op": "Q projection + head view",
+          "formula": "linear(u), then view declared heads",
+          "inputs": {
+            "u": {
+              "tensor": "u",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "y": {
+              "tensor": "q",
+              "shape": [
+                "B",
+                "T",
+                4,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "Wq"
+          ]
+        },
+        {
+          "id": "K",
+          "kind": "operator",
+          "op": "K projection + head view",
+          "formula": "linear(u), then view declared heads",
+          "inputs": {
+            "u": {
+              "tensor": "u",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "y": {
+              "tensor": "k",
+              "shape": [
+                "B",
+                "T",
+                2,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "Wk"
+          ]
+        },
+        {
+          "id": "V",
+          "kind": "operator",
+          "op": "V projection + head view",
+          "formula": "linear(u), then view declared heads",
+          "inputs": {
+            "u": {
+              "tensor": "u",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "y": {
+              "tensor": "v",
+              "shape": [
+                "B",
+                "T",
+                2,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "Wv"
+          ]
+        },
+        {
+          "id": "RQ",
+          "kind": "operator",
+          "op": "Q RoPE",
+          "formula": "rotate pairs by position",
+          "inputs": {
+            "q": {
+              "tensor": "q",
+              "shape": [
+                "B",
+                "T",
+                4,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "q": {
+              "tensor": "qr",
+              "shape": [
+                "B",
+                "T",
+                4,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "RK",
+          "kind": "operator",
+          "op": "K RoPE",
+          "formula": "rotate pairs by position",
+          "inputs": {
+            "k": {
+              "tensor": "k",
+              "shape": [
+                "B",
+                "T",
+                2,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "k": {
+              "tensor": "kr",
+              "shape": [
+                "B",
+                "T",
+                2,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "CP",
+          "kind": "input",
+          "op": "prior cache",
+          "formula": "",
+          "inputs": {},
+          "outputs": {
+            "k": {
+              "tensor": "K_prev",
+              "shape": [
+                "B",
+                "P",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            },
+            "v": {
+              "tensor": "V_prev",
+              "shape": [
+                "B",
+                "P",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "CW",
+          "kind": "operator",
+          "op": "Append KV",
+          "formula": "concat prior and current along token axis; L=P+T",
+          "inputs": {
+            "pk": {
+              "tensor": "K_prev",
+              "shape": [
+                "B",
+                "P",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            },
+            "pv": {
+              "tensor": "V_prev",
+              "shape": [
+                "B",
+                "P",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            },
+            "k": {
+              "tensor": "kr",
+              "shape": [
+                "B",
+                "T",
+                2,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            },
+            "v": {
+              "tensor": "v",
+              "shape": [
+                "B",
+                "T",
+                2,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "k": {
+              "tensor": "K_next",
+              "shape": [
+                "B",
+                "L",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            },
+            "v": {
+              "tensor": "V_next",
+              "shape": [
+                "B",
+                "L",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "state_access": [
+            {
+              "object": "KV",
+              "mode": "RW",
+              "version": "prev -> next"
+            }
+          ]
+        },
+        {
+          "id": "CN",
+          "kind": "output",
+          "op": "persist next cache",
+          "formula": "",
+          "inputs": {
+            "k": {
+              "tensor": "K_next",
+              "shape": [
+                "B",
+                "L",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            },
+            "v": {
+              "tensor": "V_next",
+              "shape": [
+                "B",
+                "L",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {},
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "QT",
+          "kind": "operator",
+          "op": "transpose Q",
+          "formula": "BTHD -> BHTD",
+          "inputs": {
+            "q": {
+              "tensor": "qr",
+              "shape": [
+                "B",
+                "T",
+                4,
+                2
+              ],
+              "layout": "BTHD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "q": {
+              "tensor": "q_heads",
+              "shape": [
+                "B",
+                4,
+                "T",
+                2
+              ],
+              "layout": "BHTD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "KT",
+          "kind": "operator",
+          "op": "repeat and transpose K",
+          "formula": "repeat each KV head twice; BLHD -> BHLD",
+          "inputs": {
+            "k": {
+              "tensor": "K_next",
+              "shape": [
+                "B",
+                "L",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "k": {
+              "tensor": "k_heads",
+              "shape": [
+                "B",
+                4,
+                "L",
+                2
+              ],
+              "layout": "BHLD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "VT",
+          "kind": "operator",
+          "op": "repeat and transpose V",
+          "formula": "repeat each KV head twice; BLHD -> BHLD",
+          "inputs": {
+            "v": {
+              "tensor": "V_next",
+              "shape": [
+                "B",
+                "L",
+                2,
+                2
+              ],
+              "layout": "BLHD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "v": {
+              "tensor": "v_heads",
+              "shape": [
+                "B",
+                4,
+                "L",
+                2
+              ],
+              "layout": "BHLD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "SC",
+          "kind": "operator",
+          "op": "QK score and causal mask",
+          "formula": "FP32(q @ k^T)/sqrt(2) + causal_mask",
+          "inputs": {
+            "q": {
+              "tensor": "q_heads",
+              "shape": [
+                "B",
+                4,
+                "T",
+                2
+              ],
+              "layout": "BHTD",
+              "dtype": "BF16"
+            },
+            "k": {
+              "tensor": "k_heads",
+              "shape": [
+                "B",
+                4,
+                "L",
+                2
+              ],
+              "layout": "BHLD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "s": {
+              "tensor": "scores",
+              "shape": [
+                "B",
+                4,
+                "T",
+                "L"
+              ],
+              "layout": "BHTL",
+              "dtype": "FP32"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "SM",
+          "kind": "operator",
+          "op": "softmax",
+          "formula": "softmax(scores, last axis)",
+          "inputs": {
+            "s": {
+              "tensor": "scores",
+              "shape": [
+                "B",
+                4,
+                "T",
+                "L"
+              ],
+              "layout": "BHTL",
+              "dtype": "FP32"
+            }
+          },
+          "outputs": {
+            "p": {
+              "tensor": "probs",
+              "shape": [
+                "B",
+                4,
+                "T",
+                "L"
+              ],
+              "layout": "BHTL",
+              "dtype": "FP32"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "AV",
+          "kind": "operator",
+          "op": "attention weighted sum",
+          "formula": "sum_L probs*V; FP32 accumulate, cast result BF16",
+          "inputs": {
+            "p": {
+              "tensor": "probs",
+              "shape": [
+                "B",
+                4,
+                "T",
+                "L"
+              ],
+              "layout": "BHTL",
+              "dtype": "FP32"
+            },
+            "v": {
+              "tensor": "v_heads",
+              "shape": [
+                "B",
+                4,
+                "L",
+                2
+              ],
+              "layout": "BHLD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "c": {
+              "tensor": "context",
+              "shape": [
+                "B",
+                4,
+                "T",
+                2
+              ],
+              "layout": "BHTD",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "FL",
+          "kind": "operator",
+          "op": "transpose and flatten",
+          "formula": "BHTD -> BTHD -> BTH",
+          "inputs": {
+            "c": {
+              "tensor": "context",
+              "shape": [
+                "B",
+                4,
+                "T",
+                2
+              ],
+              "layout": "BHTD",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "f": {
+              "tensor": "flat",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "O",
+          "kind": "operator",
+          "op": "output projection",
+          "formula": "linear(flat)",
+          "inputs": {
+            "f": {
+              "tensor": "flat",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "a": {
+              "tensor": "attn",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "Wo"
+          ]
+        },
+        {
+          "id": "A1",
+          "kind": "operator",
+          "op": "attention residual",
+          "formula": "mid = x + attn",
+          "inputs": {
+            "skip": {
+              "tensor": "x",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            },
+            "branch": {
+              "tensor": "attn",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "m": {
+              "tensor": "mid",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "N2",
+          "kind": "operator",
+          "op": "FFN RMSNorm",
+          "formula": "rms_norm(mid); stats FP32; return BF16",
+          "inputs": {
+            "m": {
+              "tensor": "mid",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "n": {
+              "tensor": "n",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "norm2"
+          ]
+        },
+        {
+          "id": "G",
+          "kind": "operator",
+          "op": "gate projection",
+          "formula": "linear(n)",
+          "inputs": {
+            "n": {
+              "tensor": "n",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "y": {
+              "tensor": "gate",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "Wgate"
+          ]
+        },
+        {
+          "id": "U",
+          "kind": "operator",
+          "op": "up projection",
+          "formula": "linear(n)",
+          "inputs": {
+            "n": {
+              "tensor": "n",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "y": {
+              "tensor": "up",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "Wup"
+          ]
+        },
+        {
+          "id": "SI",
+          "kind": "operator",
+          "op": "SiLU",
+          "formula": "gate*sigmoid(gate)",
+          "inputs": {
+            "g": {
+              "tensor": "gate",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "a": {
+              "tensor": "silu_gate",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "MU",
+          "kind": "operator",
+          "op": "gated product",
+          "formula": "silu_gate * up",
+          "inputs": {
+            "a": {
+              "tensor": "silu_gate",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            },
+            "u": {
+              "tensor": "up",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "m": {
+              "tensor": "product",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "D",
+          "kind": "operator",
+          "op": "down projection",
+          "formula": "linear(product)",
+          "inputs": {
+            "m": {
+              "tensor": "product",
+              "shape": [
+                "B",
+                "T",
+                12
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "d": {
+              "tensor": "down",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ],
+          "weights": [
+            "Wdown"
+          ]
+        },
+        {
+          "id": "A2",
+          "kind": "operator",
+          "op": "FFN residual",
+          "formula": "out = mid + down",
+          "inputs": {
+            "skip": {
+              "tensor": "mid",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            },
+            "branch": {
+              "tensor": "down",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {
+            "y": {
+              "tensor": "out",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "evidence": [
+            "SYN"
+          ]
+        },
+        {
+          "id": "Y",
+          "kind": "output",
+          "op": "layer output",
+          "formula": "",
+          "inputs": {
+            "y": {
+              "tensor": "out",
+              "shape": [
+                "B",
+                "T",
+                8
+              ],
+              "layout": "BTH",
+              "dtype": "BF16"
+            }
+          },
+          "outputs": {},
+          "evidence": [
+            "SYN"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "from": "X:x",
+          "to": "N1:x"
+        },
+        {
+          "from": "N1:u",
+          "to": "Q:u"
+        },
+        {
+          "from": "N1:u",
+          "to": "K:u"
+        },
+        {
+          "from": "N1:u",
+          "to": "V:u"
+        },
+        {
+          "from": "Q:y",
+          "to": "RQ:q"
+        },
+        {
+          "from": "K:y",
+          "to": "RK:k"
+        },
+        {
+          "from": "CP:k",
+          "to": "CW:pk"
+        },
+        {
+          "from": "CP:v",
+          "to": "CW:pv"
+        },
+        {
+          "from": "RK:k",
+          "to": "CW:k"
+        },
+        {
+          "from": "V:y",
+          "to": "CW:v"
+        },
+        {
+          "from": "CW:k",
+          "to": "CN:k"
+        },
+        {
+          "from": "CW:v",
+          "to": "CN:v"
+        },
+        {
+          "from": "RQ:q",
+          "to": "QT:q"
+        },
+        {
+          "from": "CW:k",
+          "to": "KT:k"
+        },
+        {
+          "from": "CW:v",
+          "to": "VT:v"
+        },
+        {
+          "from": "QT:q",
+          "to": "SC:q"
+        },
+        {
+          "from": "KT:k",
+          "to": "SC:k"
+        },
+        {
+          "from": "SC:s",
+          "to": "SM:s"
+        },
+        {
+          "from": "SM:p",
+          "to": "AV:p"
+        },
+        {
+          "from": "VT:v",
+          "to": "AV:v"
+        },
+        {
+          "from": "AV:c",
+          "to": "FL:c"
+        },
+        {
+          "from": "FL:f",
+          "to": "O:f"
+        },
+        {
+          "from": "X:x",
+          "to": "A1:skip",
+          "role": "residual"
+        },
+        {
+          "from": "O:a",
+          "to": "A1:branch"
+        },
+        {
+          "from": "A1:m",
+          "to": "N2:m"
+        },
+        {
+          "from": "N2:n",
+          "to": "G:n"
+        },
+        {
+          "from": "N2:n",
+          "to": "U:n"
+        },
+        {
+          "from": "G:y",
+          "to": "SI:g"
+        },
+        {
+          "from": "SI:a",
+          "to": "MU:a"
+        },
+        {
+          "from": "U:y",
+          "to": "MU:u"
+        },
+        {
+          "from": "MU:m",
+          "to": "D:m"
+        },
+        {
+          "from": "A1:m",
+          "to": "A2:skip",
+          "role": "residual"
+        },
+        {
+          "from": "D:d",
+          "to": "A2:branch"
+        },
+        {
+          "from": "A2:y",
+          "to": "Y:y"
+        }
+      ]
+    }
+  ],
+  "tensor_checks": [
+    {
+      "name": "synthetic packed QKV",
+      "expected_shape": [
+        16,
+        8
+      ],
+      "observed_shape": [
+        16,
+        8
+      ],
+      "evidence": [
+        "SYN"
+      ]
+    }
+  ],
+  "weight_catalog": {
+    "norm1": {
+      "shape": [
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/norm1"
+    },
+    "Wq": {
+      "shape": [
+        8,
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/Wq"
+    },
+    "Wk": {
+      "shape": [
+        4,
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/Wk"
+    },
+    "Wv": {
+      "shape": [
+        4,
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/Wv"
+    },
+    "Wo": {
+      "shape": [
+        8,
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/Wo"
+    },
+    "norm2": {
+      "shape": [
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/norm2"
+    },
+    "Wgate": {
+      "shape": [
+        12,
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/Wgate"
+    },
+    "Wup": {
+      "shape": [
+        12,
+        8
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/Wup"
+    },
+    "Wdown": {
+      "shape": [
+        8,
+        12
+      ],
+      "dtype": "BF16",
+      "evidence": [
+        "SYN"
+      ],
+      "storage_id": "synthetic/Wdown"
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "id": "合成示例 · 非实测性能",
+  "report": {
+    "title": "合成逐算子阅读样例（非实测性能）",
+    "summary": [
+      {
+        "title": "并行与间隙",
+        "body": "人工构造 1 ms 窗口；通信与计算交叠，核时、活动并集和层跨度不同。"
+      }
+    ],
+    "workflow": [
+      {
+        "title": "投影 → 注意力与并行计算 → 状态回写",
+        "body": "仅演示显式映射；不代表某真实模型。"
+      }
+    ],
+    "limitations": [
+      "事件、shape 与 cache 对象均为人工构造，不能用于真实性能结论。"
+    ],
+    "provenance": [
+      "来源：本 skill 的 example-profile.json，未使用用户采集数据。"
+    ]
+  },
+  "metadata": {
+    "hardware": "synthetic",
+    "rank": 0,
+    "window_kind": "synthetic-complete-cycle",
+    "boundary_evidence": "人工构造 1 ms 周期，用于检查重叠、间隙与分类",
+    "source": "此示例不来自任何用户 profiling；cache 语义仅在本合成场景成立"
+  },
+  "window_ns": [
+    "1794455244110000000",
+    "1794455244111000000"
+  ],
+  "events": [
+    {
+      "id": 2,
+      "start_ns": "1794455244110000000",
+      "duration_ns": "100000",
+      "type": "MatMul",
+      "category": "compute",
+      "stream": "compute-0",
+      "shape": {
+        "input": "synthetic M=4,N=64,K=32"
+      },
+      "source": {
+        "record": 2
+      },
+      "pmu": {
+        "aic_mac_ratio": "0.1",
+        "aic_mte2_ratio": "0.9",
+        "aicore_time(us)": "100"
+      },
+      "semantic_info": {
+        "operation": "输入投影",
+        "meaning": "合成场景将4行输入从32维映射到64维，供注意力前处理使用。",
+        "inputs": "4×32输入与32×64权重",
+        "outputs": "4×64投影；仅合成轴约定",
+        "evidence": "example-profile.json人工指定映射",
+        "confidence": "synthetic",
+        "optimization": "仅用于展示与数值验收，不提出真实设备优化结论",
+        "limitations": "合成示例；未知shape字段保持缺失"
+      }
+    },
+    {
+      "id": 3,
+      "start_ns": "1794455244110200000",
+      "duration_ns": "100000",
+      "type": "Attention",
+      "category": "compute",
+      "stream": "compute-0",
+      "source": {
+        "record": 3
+      },
+      "cache": {
+        "access": "R",
+        "object": "synthetic KV pages",
+        "evidence": "合成场景显式声明，不能推广到真实同名 kernel"
+      },
+      "pmu": {
+        "aic_mac_ratio": "0.2",
+        "aic_mte2_ratio": "0.8",
+        "aicore_time(us)": "100"
+      },
+      "semantic_info": {
+        "operation": "读取历史KV的注意力",
+        "meaning": "合成场景从KV pages读取历史，结合当前查询生成注意力结果；此处未提供真实heads布局。",
+        "inputs": "当前查询与synthetic KV pages",
+        "outputs": "注意力结果；输出维度未提供",
+        "evidence": "example-profile.json人工指定映射",
+        "confidence": "synthetic",
+        "optimization": "仅用于展示与数值验收，不提出真实设备优化结论",
+        "limitations": "合成示例；未知shape字段保持缺失"
+      }
+    },
+    {
+      "id": 4,
+      "start_ns": "1794455244110250000",
+      "duration_ns": "100000",
+      "type": "MatMul",
+      "category": "compute",
+      "stream": "compute-1",
+      "source": {
+        "record": 4
+      },
+      "shape": {
+        "input": "synthetic M=8,N=64,K=32"
+      },
+      "pmu": {
+        "aic_mac_ratio": "0.8",
+        "aic_mte2_ratio": "0.2",
+        "aicore_time(us)": "100"
+      },
+      "semantic_info": {
+        "operation": "并行矩阵计算",
+        "meaning": "此任务与注意力在另一stream重叠；仅证明区间重叠，不证明无依赖或通信隐藏。",
+        "inputs": "8×32输入与32×64权重",
+        "outputs": "8×64输出；合成尺寸",
+        "evidence": "example-profile.json人工指定映射",
+        "confidence": "synthetic",
+        "optimization": "仅用于展示与数值验收，不提出真实设备优化结论",
+        "limitations": "合成示例；未知shape字段保持缺失"
+      }
+    },
+    {
+      "id": 5,
+      "start_ns": "1794455244110050000",
+      "duration_ns": "200000",
+      "type": "hcom_allGather_AicpuKernel",
+      "category": "comm",
+      "stream": "comm-0",
+      "source": {
+        "record": 5
+      },
+      "semantic_info": {
+        "operation": "分片聚合通信",
+        "meaning": "合成场景聚合分片；与投影部分重叠，不能将完整通信核时视作可隐藏成本。",
+        "inputs": "各rank分片（合成，未提供布局）",
+        "outputs": "聚合结果（未提供布局）",
+        "evidence": "example-profile.json人工指定映射",
+        "confidence": "synthetic",
+        "optimization": "仅用于展示与数值验收，不提出真实设备优化结论",
+        "limitations": "合成示例；未知shape字段保持缺失"
+      }
+    },
+    {
+      "id": 6,
+      "start_ns": "1794455244110000000",
+      "duration_ns": "900000",
+      "type": "AicpuKernel helper",
+      "category": "scheduler",
+      "stream": "helper",
+      "source": {
+        "record": 6,
+        "classification_evidence": "合成场景显式设置为生命周期 helper"
+      },
+      "semantic_info": {
+        "operation": "生命周期辅助任务",
+        "meaning": "合成场景显式标记为调度上下文，展示但不纳入有效kernel核时。",
+        "inputs": "调度上下文",
+        "outputs": "生命周期记录",
+        "evidence": "example-profile.json人工指定映射",
+        "confidence": "synthetic",
+        "optimization": "仅用于展示与数值验收，不提出真实设备优化结论",
+        "limitations": "合成示例；未知shape字段保持缺失"
+      }
+    },
+    {
+      "id": 7,
+      "start_ns": "1794455244110400000",
+      "duration_ns": "100000",
+      "type": "StoreRows",
+      "category": "layout",
+      "stream": "compute-0",
+      "source": {
+        "record": 7
+      },
+      "cache": {
+        "access": "W",
+        "object": "synthetic compressed K",
+        "evidence": "合成场景指定写入目标"
+      },
+      "pmu": {
+        "aiv_vec_ratio": "0",
+        "aiv_mte2_ratio": "0.2",
+        "aiv_mte3_ratio": "0.8",
+        "aiv_time(us)": "100"
+      },
+      "semantic_info": {
+        "operation": "压缩状态回写",
+        "meaning": "合成场景将结果写入compressed K对象；W标签只适用于本人工映射。",
+        "inputs": "待写入行；未提供shape",
+        "outputs": "更新后的synthetic compressed K",
+        "evidence": "example-profile.json人工指定映射",
+        "confidence": "synthetic",
+        "optimization": "仅用于展示与数值验收，不提出真实设备优化结论",
+        "limitations": "合成示例；未知shape字段保持缺失"
+      }
+    },
+    {
+      "id": 8,
+      "start_ns": "1794455244110800000",
+      "duration_ns": "100000",
+      "type": "MatMul",
+      "category": "compute",
+      "stream": "compute-0",
+      "source": {
+        "record": 8
+      },
+      "shape": {
+        "input": "synthetic M=1,N=64,K=32"
+      },
+      "pmu": {
+        "aic_mac_ratio": "0.2",
+        "aic_mte2_ratio": "0.8",
+        "aicore_time(us)": "100"
+      },
+      "semantic_info": {
+        "operation": "递归层示例矩阵核",
+        "meaning": "只代表人工构造递归层中的一个投影任务，不声称覆盖完整递归计算。",
+        "inputs": "1×32输入与32×64权重",
+        "outputs": "1×64输出；合成尺寸",
+        "evidence": "example-profile.json人工指定映射",
+        "confidence": "synthetic",
+        "optimization": "仅用于展示与数值验收，不提出真实设备优化结论",
+        "limitations": "合成示例；未知shape字段保持缺失"
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "local-1",
+      "type": "attention",
+      "scope": "main",
+      "rows": [
+        2,
+        3,
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "local-2",
+      "type": "recurrent-with-extra",
+      "parent_type": "recurrent-all",
+      "scope": "main",
+      "rows": [
+        8
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "name": "投影与通信",
+      "layer_id": "local-1",
+      "rows": [
+        2,
+        5
+      ],
+      "evidence": "合成阶段映射"
+    },
+    {
+      "id": "s2",
+      "name": "注意力与并行专家",
+      "layer_id": "local-1",
+      "rows": [
+        3,
+        4
+      ],
+      "evidence": "合成阶段映射；并行流自然重叠"
+    },
+    {
+      "id": "s3",
+      "name": "压缩状态回写",
+      "layer_id": "local-1",
+      "rows": [
+        7
+      ],
+      "evidence": "合成阶段映射"
+    },
+    {
+      "id": "s4",
+      "name": "递归层代表核",
+      "layer_id": "local-2",
+      "rows": [
+        8
+      ],
+      "evidence": "合成阶段映射，不表示真实完整递归实现"
+    }
+  ]
+}

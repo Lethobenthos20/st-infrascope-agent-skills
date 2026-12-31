@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "ks-hardware/1",
+  "hardwareId": "ascend-a3",
+  "displayName": "Ascend 910C / A3 (Single Die)",
+  "dialect": "ascend_a3",
+  "scope": "per_logical_rank",
+  "diesPerPhysicalCard": 2,
+  "aicCores": 24,
+  "aivCores": 48,
+  "nominalFreqMHz": 1800,
+  "hbmBandwidthGBps": 1600,
+  "hbmCapacityGB": 64,
+  "interconnectBandwidthGBps": 392,
+  "hardwareAliases": [
+    "A3",
+    "Ascend A3",
+    "Ascend910C",
+    "Ascend910B",
+    "ascend_a3",
+    "910C",
+    "910B"
+  ],
+  "opsPerCyclePerCore": {
+    "bf16": 8192,
+    "fp16": 8192,
+    "fp8": 16384,
+    "int8": 16384,
+    "w4a8": 16384,
+    "mxfp8": 16384,
+    "mxfp4": 32768,
+    "vfmaFp32": 256,
+    "vaddBf16": 128
+  },
+  "cubePeaksTflops": {
+    "bf16": 353.8944,
+    "fp16": 353.8944,
+    "fp8": 707.7888,
+    "int8": 707.7888,
+    "w4a8": 707.7888,
+    "a8w4": 707.7888,
+    "mxfp8": 707.7888,
+    "mxfp4": 1415.5776
+  },
+  "vectorPeaksTflops": {
+    "fp32": 22.1184,
+    "bf16": 11.0592
+  },
+  "referenceSource": "Ascend A3 single-die per_logical_rank specification (24 AIC / 48 AIV, 1800 MHz nominal, 1.6 TB/s HBM)"
+}

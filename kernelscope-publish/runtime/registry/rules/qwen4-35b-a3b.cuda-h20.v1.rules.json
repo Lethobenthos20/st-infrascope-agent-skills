@@ -1,0 +1,375 @@
+{
+  "schemaVersion": "ks-rulepack/1",
+  "modelId": "qwen4-35b-a3b",
+  "ontologyVersion": "1.0.0",
+  "dialect": "cuda_h20",
+  "hardwareAliases": [
+    "H20",
+    "NVIDIA H20",
+    "cuda_h20"
+  ],
+  "rulePackVersion": "1.0.0",
+  "rules": [
+    {
+      "id": "qwen4.cuda-h20.linear.nvjet",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^nvjet_sm90_tst_[A-Za-z0-9_]+$"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "human_verified",
+      "note": "SM90 cuBLASLt GEMM tiles across Decode & Prefill; owning layer family is resolved by layer context."
+    },
+    {
+      "id": "qwen4.cuda-h20.linear.gemv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:std::enable_if<!\\(false\\), void>::type internal::gemvx::kernel<|void gemv2T_kernel_val<|void dot_kernel<[^>]+cublasDotParams<)"
+      },
+      "semanticNodeIds": [
+        "F_LINEAR"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.reduce.splitk-and-scan",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void (?:cublasLt::splitKreduce_kernel|reduce_1Block_kernel|at::native::reduce_kernel|at_cuda_detail::cub::detail::scan::DeviceScan(?:Init)?Kernel)<"
+      },
+      "semanticNodeIds": [
+        "F_REDUCE"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.boundary.hc",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_hc_(?:combine(?:_norm)?|gate_mix|silu|up_gate_mix_triton)_kernel|_fused_pre_fc_norms_split_kernel)$|^kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_?hc_(?:down_silu_mma|up_gate_mix_small_m)"
+      },
+      "semanticNodeIds": [
+        "E1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified",
+      "note": "Qwen4 Hyper-Connection / Gated Residual boundary kernels (combine/norm/down-silu/up-gate-mix)."
+    },
+    {
+      "id": "qwen4.cuda-h20.ple.lookup",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_(?:ple_ngram_ids|lookup_ple_embedding_from_pinned)_kernel$"
+      },
+      "semanticNodeIds": [
+        "P0"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.ple.update",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_ple_(?:gate|conv|conv_writeback)_kernel$"
+      },
+      "semanticNodeIds": [
+        "P1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.gdn.conv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_causal_conv1d_update_kernel|causal_conv1d)$|^void gdn_conv::gdn_prefill_conv_kernel<"
+      },
+      "semanticNodeIds": [
+        "G2"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.gdn.decode-postconv-mtp",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void \\(anonymous namespace\\)::gdn_decode_post_conv_mtp_kernel<"
+      },
+      "semanticNodeIds": [
+        "G2",
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "human_verified",
+      "note": "H20 Decode fused post-conv gating + Delta Rule state recurrence kernel."
+    },
+    {
+      "id": "qwen4.cuda-h20.gdn.recurrence",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:fused_sigmoid_gating_delta_rule_update_kernel|gated_delta|gdn_recurrent|gating_delta_rule_update)$|^kernel_cutlass_kernel_flashinfergdn_kernelsdelta_rule_dsl"
+      },
+      "semanticNodeIds": [
+        "G3"
+      ],
+      "role": "compute",
+      "provenance": "human_verified",
+      "note": "GDN Prefill FlashInfer Cutlass SM90 CPDeltaRule / FullyFusedDeltaRule and Decode Delta Rule recurrence."
+    },
+    {
+      "id": "qwen4.cuda-h20.gdn.prep",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:precopy_mamba_align_fused_kernel|postprocess_mamba_fused_kernel|preprocess_mamba_align_fused_kernel|_mamba_align_block_table_kernel|get_aligned_state_indices_multi_group_kernel|_gather_initial_states_kernel|_scatter_states_kernel|store_cache_checkpoints_kernel)$"
+      },
+      "semanticNodeIds": [
+        "G_PREP"
+      ],
+      "role": "compute",
+      "provenance": "human_verified",
+      "note": "GDN state alignment, gather/scatter initial states, and cache checkpoint preparation."
+    },
+    {
+      "id": "qwen4.cuda-h20.qsa.rope",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:rotary|rope_kernel)$"
+      },
+      "semanticNodeIds": [
+        "Q1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.qsa.prepare",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^_qsa_prepare_kernel$"
+      },
+      "semanticNodeIds": [
+        "Q2",
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "human_verified",
+      "note": "Fused QSA index projection/compression & KV cache preparation."
+    },
+    {
+      "id": "qwen4.cuda-h20.qsa.indexer",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_qsa_mqa_paged_(?:uniform|prefill)_kernel|lightning_index)$"
+      },
+      "semanticNodeIds": [
+        "Q3"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.qsa.metadata-and-kv",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_expand_qsa_indices_kernel|_build_qsa_metadata_kernel|_zero_kv_blocks_kernel|_gather_block_tables_kernel)$"
+      },
+      "semanticNodeIds": [
+        "Q4"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.qsa.attention",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void flashinfer::qsa_sparse_paged::(?:SparsePagedAttentionKernel|MergeKernel)<|^(?:_qsa_(?:sparse_paged_gqa_splitk|merge_splitk)_kernel|sparse_attn|sparse_attention|flash_fwd)$"
+      },
+      "semanticNodeIds": [
+        "Q5"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.moe.router",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::topkGating<|^(?:topk_softmax)$"
+      },
+      "semanticNodeIds": [
+        "M1"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.moe.dispatch",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::(?:count_and_sort_expert_tokens_kernel|moe_align_block_size_kernel)<|^(?:moe_align_block)$"
+      },
+      "semanticNodeIds": [
+        "M2"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.moe.expert",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:fused_moe_kernel|grouped_gemm|grouped_mm|moe_gemm)$"
+      },
+      "semanticNodeIds": [
+        "M3"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.moe.combine",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::moe::moe_sum_vec(?:_dynamic)?_kernel<"
+      },
+      "semanticNodeIds": [
+        "M4"
+      ],
+      "role": "compute",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.comm.tp",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void (?:vllm::mnnvl_lamport_(?:all_gather|reduce_scatter_kernel)|flashinfer::trtllm_mnnvl_allreduce::(?:twoshotAllreduceKernel|oneshotAllreduceFusionKernel))<|^ncclDevKernel_(?:AllGather|ReduceScatter|AllReduce)(?:_[a-z\\d]+)?_(?:RING|TREE)\\(|^(?:ncclDevKernel_(?:AllReduce|AllGather|ReduceScatter)(?:_SUM)?|lamport_(?:reduce_scatter|all_gather))$"
+      },
+      "semanticNodeIds": [
+        "C_TP"
+      ],
+      "role": "comm",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.comm.ep",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^ncclDevKernel_(?:SendRecv|AllToAll)(?:_[A-Za-z0-9]+)*\\(|^(?:ncclDevKernel_(?:SendRecv|AllToAll))$"
+      },
+      "semanticNodeIds": [
+        "C_EP"
+      ],
+      "role": "comm",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.periphery.vocab-and-sample",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void vllm::vocab_embedding::vocab_parallel_embedding_kernel<|^(?:_argmax_(?:partial|finish)|_resample_kernel|_compute_local_logits_stats_kernel|_gumbel_sample_kernel|_gumbel_combine_kernel|_insert_resampled_kernel|_rejection_kernel|_combine_sampled_and_draft_tokens_kernel|_get_num_sampled_and_rejected_kernel|_gather_draft_sampled_kernel|_scatter_num_accepted_kernel)$"
+      },
+      "semanticNodeIds": [
+        "X0"
+      ],
+      "role": "periphery",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.periphery.prep",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_update_draft_inputs_kernel|_prepare_rope_positions_kernel|_prepare_prefill_inputs_kernel|_prepare_decode_inputs_kernel|_prepare_pos_seq_lens_kernel|_compute_slot_mappings_kernel|_expand_idx_mapping_kernel|_post_update_kernel|_apply_write_kernel)$"
+      },
+      "semanticNodeIds": [
+        "X1"
+      ],
+      "role": "periphery",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.framework.norm",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:_grouped_gemma_rmsnorm_kernel|layer_norm_fwd_kernel)$"
+      },
+      "semanticNodeIds": [
+        "F_NORM"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.framework.activation",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void (?:at::native::vectorized_elementwise_kernel<\\d+, at::native::sigmoid_kernel_cuda\\(|vllm::act_and_mul_kernel<)"
+      },
+      "semanticNodeIds": [
+        "F_ACTIVATION"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.framework.quant",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^void per_token_group_quant_8bit_register_kernel<|^(?:per_token_group_quant)$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.framework.select",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:void vllm::(?:filtered_topk::FilteredTopKUnifiedKernel|cooperative::cooperative_topk_cs\\d+|sampled_topk::sampled_topk_kernel)<|void at::native::radixSortKVInPlace<)"
+      },
+      "semanticNodeIds": [
+        "F_SELECT"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.framework.layout",
+      "priority": 35,
+      "match": {
+        "opTypeRegex": "^(?:memcpy32_post|memcpy128|Memset \\(Device\\)|Memcpy (?:DtoD|HtoD|DtoH) .*)$|^void at::native::(?:elementwise_kernel<\\d+, \\d+, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda\\(|unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda\\(|vectorized_elementwise_kernel<\\d+, at::native::bfloat16_copy_kernel_cuda\\(|index_elementwise_kernel<|\\(anonymous namespace\\)::(?:CatArrayBatchedCopy_vectorized|indexSelectSmallIndex)<|vectorized_gather_kernel<|_scatter_gather_elementwise_kernel<)"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    },
+    {
+      "id": "qwen4.cuda-h20.framework.pointwise",
+      "priority": 45,
+      "match": {
+        "opTypeRegex": "^void (?:at::native::(?:elementwise_kernel|unrolled_elementwise_kernel|vectorized_elementwise_kernel)|\\(anonymous namespace\\)::elementwise_kernel_with_index|compute_cuda_kernel)<"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "human_verified"
+    }
+  ],
+  "preprocess": {
+    "contextIgnorePatterns": []
+  },
+  "spanRules": [],
+  "minMappedTimePct": 95
+}

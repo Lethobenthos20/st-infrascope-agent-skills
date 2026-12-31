@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kernelscope.local/schemas/hardware-spec.v1.json",
+  "title": "KernelScope HardwareSpec v1 (Per Logical Rank)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "hardwareId",
+    "displayName",
+    "dialect",
+    "scope",
+    "aicCores",
+    "aivCores",
+    "nominalFreqMHz",
+    "hbmBandwidthGBps",
+    "opsPerCyclePerCore",
+    "cubePeaksTflops",
+    "vectorPeaksTflops"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "ks-hardware/1" },
+    "hardwareId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "dialect": { "type": "string", "minLength": 1 },
+    "scope": { "const": "per_logical_rank" },
+    "diesPerPhysicalCard": { "type": "integer", "minimum": 1 },
+    "aicCores": { "type": "integer", "minimum": 1 },
+    "aivCores": { "type": "integer", "minimum": 1 },
+    "nominalFreqMHz": { "type": "number", "exclusiveMinimum": 0 },
+    "hbmBandwidthGBps": { "type": "number", "exclusiveMinimum": 0 },
+    "hbmCapacityGB": { "type": "number", "exclusiveMinimum": 0 },
+    "interconnectBandwidthGBps": { "type": "number", "minimum": 0 },
+    "hardwareAliases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "opsPerCyclePerCore": {
+      "type": "object",
+      "required": ["bf16", "int8", "vfmaFp32", "vaddBf16"],
+      "properties": {
+        "bf16": { "type": "number", "exclusiveMinimum": 0 },
+        "fp16": { "type": "number", "exclusiveMinimum": 0 },
+        "fp8": { "type": "number", "exclusiveMinimum": 0 },
+        "int8": { "type": "number", "exclusiveMinimum": 0 },
+        "w4a8": { "type": "number", "exclusiveMinimum": 0 },
+        "mxfp8": { "type": "number", "exclusiveMinimum": 0 },
+        "mxfp4": { "type": "number", "exclusiveMinimum": 0 },
+        "vfmaFp32": { "type": "number", "exclusiveMinimum": 0 },
+        "vaddBf16": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "cubePeaksTflops": {
+      "type": "object",
+      "required": ["bf16", "fp16", "fp8", "int8", "w4a8", "mxfp8", "mxfp4"],
+      "properties": {
+        "bf16": { "type": "number", "exclusiveMinimum": 0 },
+        "fp16": { "type": "number", "exclusiveMinimum": 0 },
+        "fp8": { "type": "number", "exclusiveMinimum": 0 },
+        "int8": { "type": "number", "exclusiveMinimum": 0 },
+        "w4a8": { "type": "number", "exclusiveMinimum": 0 },
+        "mxfp8": { "type": "number", "exclusiveMinimum": 0 },
+        "mxfp4": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "vectorPeaksTflops": {
+      "type": "object",
+      "required": ["fp32", "bf16"],
+      "properties": {
+        "fp32": { "type": "number", "exclusiveMinimum": 0 },
+        "bf16": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "referenceSource": { "type": "string" }
+  },
+  "additionalProperties": false
+}

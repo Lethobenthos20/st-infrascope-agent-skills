@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "ks-ontology/1",
+  "modelId": "kimi-k31",
+  "displayName": "Kimi-K3.1",
+  "ontologyVersion": "1.1.0",
+  "modelAliases": [
+    "Kimi-K31",
+    "Kimi-K3.1"
+  ],
+  "structureMapper": "kimi-k31",
+  "layerTypes": {
+    "KDA": "KDA",
+    "MLA": "MLA"
+  },
+  "stageOwners": {
+    "KDA": "KDA",
+    "MLA": "MLA",
+    "MoE": "MoE",
+    "Dense": "Dense",
+    "MoE 路由与专家计算": "MoE"
+  },
+  "families": [
+    {
+      "id": "AttnRes",
+      "label": "AttnRes",
+      "order": 1,
+      "kind": "boundary",
+      "colorToken": "neutral"
+    },
+    {
+      "id": "KDA",
+      "label": "KDA",
+      "order": 2,
+      "kind": "compute_block",
+      "colorToken": "blue"
+    },
+    {
+      "id": "MLA",
+      "label": "MLA",
+      "order": 3,
+      "kind": "compute_block",
+      "colorToken": "green"
+    },
+    {
+      "id": "MoE",
+      "label": "MoE",
+      "order": 4,
+      "kind": "compute_block",
+      "colorToken": "violet"
+    },
+    {
+      "id": "Comm",
+      "label": "并行通信",
+      "order": 5,
+      "kind": "comm",
+      "colorToken": "cyan"
+    },
+    {
+      "id": "Periphery",
+      "label": "外围",
+      "order": 6,
+      "kind": "periphery",
+      "colorToken": "neutral"
+    },
+    {
+      "id": "Framework",
+      "label": "框架基础算子",
+      "order": 7,
+      "kind": "framework",
+      "colorToken": "neutral"
+    },
+    {
+      "id": "Dense",
+      "label": "稠密前馈",
+      "order": 8,
+      "kind": "compute_block",
+      "colorToken": "amber"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "AR0",
+      "familyId": "AttnRes",
+      "label": "AttnRes·残差前向与归一化",
+      "kind": "atomic"
+    },
+    {
+      "id": "K1",
+      "familyId": "KDA",
+      "label": "KDA·线性投影与门控",
+      "kind": "atomic"
+    },
+    {
+      "id": "K2",
+      "familyId": "KDA",
+      "label": "KDA·分块与逐步状态递推",
+      "kind": "atomic",
+      "cacheAccess": [
+        "kda_state"
+      ],
+      "cache": {
+        "object": "SSM_STATE",
+        "access": "read_write"
+      },
+      "mathPrimitive": "state_recurrence"
+    },
+    {
+      "id": "A1",
+      "familyId": "MLA",
+      "label": "MLA·前序压缩与潜变量投影 (MlaProlog)",
+      "kind": "atomic"
+    },
+    {
+      "id": "A2",
+      "familyId": "MLA",
+      "label": "MLA·稀疏索引器 (LightningIndexer)",
+      "kind": "atomic",
+      "cache": {
+        "object": "INDEX_CACHE",
+        "access": "read"
+      },
+      "mathPrimitive": "prefix_scan_indexer"
+    },
+    {
+      "id": "A3",
+      "familyId": "MLA",
+      "label": "MLA·量化稀疏注意力 (SparseFlashAttn)",
+      "kind": "atomic",
+      "cacheAccess": [
+        "kv_cache"
+      ],
+      "cache": {
+        "object": "KV_CACHE",
+        "access": "read"
+      },
+      "mathPrimitive": "block_sparse_attn"
+    },
+    {
+      "id": "KM1",
+      "familyId": "MoE",
+      "label": "MoE·路由与量化重排",
+      "kind": "atomic"
+    },
+    {
+      "id": "KM2",
+      "familyId": "MoE",
+      "label": "专家前馈投影与 SiTU 激活",
+      "kind": "atomic"
+    },
+    {
+      "id": "KM3",
+      "familyId": "MoE",
+      "label": "专家输出回收与汇总",
+      "kind": "atomic"
+    },
+    {
+      "id": "KC_ALLGATHER",
+      "familyId": "Comm",
+      "label": "通信·AllGather",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "KC_ALLTOALL",
+      "familyId": "Comm",
+      "label": "通信·EP AllToAllV",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "KC_ALLREDUCE",
+      "familyId": "Comm",
+      "label": "通信·AllReduce/ReduceScatter",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "KX0",
+      "familyId": "Periphery",
+      "label": "输入、位置与状态准备",
+      "kind": "atomic"
+    },
+    {
+      "id": "KL0",
+      "familyId": "Framework",
+      "label": "公共线性投影（模型子阶段未定位）",
+      "kind": "atomic"
+    },
+    {
+      "id": "KD0",
+      "familyId": "Dense",
+      "label": "稠密前馈投影与 SiTU 激活",
+      "kind": "atomic"
+    },
+    {
+      "id": "A4",
+      "familyId": "MLA",
+      "label": "注意力输出投影与门控",
+      "kind": "atomic"
+    },
+    {
+      "id": "KA_CACHE",
+      "familyId": "MLA",
+      "label": "潜变量 KV 缓存写入",
+      "kind": "atomic",
+      "cacheAccess": [
+        "kv_cache"
+      ],
+      "cache": {
+        "object": "KV_CACHE",
+        "access": "write"
+      }
+    },
+    {
+      "id": "KC_BROADCAST",
+      "familyId": "Comm",
+      "label": "广播",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "KC_PP",
+      "familyId": "Comm",
+      "label": "流水线点对点传输",
+      "kind": "atomic",
+      "mathPrimitive": "collective_comm"
+    },
+    {
+      "id": "KS_SAMPLE",
+      "familyId": "Periphery",
+      "label": "采样与预测接受计数",
+      "kind": "atomic"
+    },
+    {
+      "id": "KS_DRAFT",
+      "familyId": "Periphery",
+      "label": "草稿输入准备",
+      "kind": "atomic"
+    },
+    {
+      "id": "KS_DRAFT_ATTN",
+      "familyId": "Periphery",
+      "label": "草稿潜变量注意力",
+      "kind": "atomic"
+    },
+    {
+      "id": "KS_DRAFT_FFN",
+      "familyId": "Periphery",
+      "label": "草稿稠密前馈",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_LAYOUT",
+      "familyId": "Framework",
+      "label": "通用张量搬运与布局",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_POINTWISE",
+      "familyId": "Framework",
+      "label": "通用逐元素、索引与归约",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_QUANT",
+      "familyId": "Framework",
+      "label": "通用动态量化",
+      "kind": "atomic"
+    },
+    {
+      "id": "F_NORM",
+      "familyId": "Framework",
+      "label": "通用归一化与激活",
+      "kind": "atomic"
+    }
+  ],
+  "archParams": {
+    "hiddenSize": 7168,
+    "numLayers": 61,
+    "numExperts": 384,
+    "topK": 8,
+    "moeIntermediateSize": 2048,
+    "vocabSize": 163840,
+    "qsaHeads": 64,
+    "kvHeads": 1,
+    "gdnHeads": 64,
+    "headDim": 128,
+    "gdnHeadDim": 128,
+    "convKernel": 4,
+    "sparseTopK": 2048
+  }
+}

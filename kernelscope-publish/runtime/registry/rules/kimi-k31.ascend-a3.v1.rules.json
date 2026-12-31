@@ -1,0 +1,810 @@
+{
+  "schemaVersion": "ks-rulepack/1",
+  "modelId": "kimi-k31",
+  "ontologyVersion": "1.1.0",
+  "dialect": "ascend_a3",
+  "rulePackVersion": "1.1.0",
+  "rules": [
+    {
+      "id": "kimi.a3.comm.allgather",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^hcom_allGather_$"
+      },
+      "semanticNodeIds": [
+        "KC_ALLGATHER"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.comm.alltoall",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:hcom_alltoall_|hcom_alltoallv_)$"
+      },
+      "semanticNodeIds": [
+        "KC_ALLTOALL"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.comm.allreduce",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:hcom_allReduce_|hcom_reduceScatter_)$"
+      },
+      "semanticNodeIds": [
+        "KC_ALLREDUCE"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.comm.broadcast",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^hcom_broadcast_$"
+      },
+      "semanticNodeIds": [
+        "KC_BROADCAST"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.comm.pp",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^hcom_receive_$"
+      },
+      "semanticNodeIds": [
+        "KC_PP"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.comm.moe",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:MoeDistributeDispatchV2|MoeDistributeCombineV2)$"
+      },
+      "semanticNodeIds": [
+        "KC_ALLTOALL"
+      ],
+      "role": "comm",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.attnres",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^AttnResFwd$"
+      },
+      "semanticNodeIds": [
+        "AR0"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.kda.conv",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^CausalConv1d$"
+      },
+      "semanticNodeIds": [
+        "K1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.kda.core",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:ChunkKdaFwd|RecurrentKda)$"
+      },
+      "semanticNodeIds": [
+        "K2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.kda.output-gate",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^layer_norm_gated_fwd_kernel$"
+      },
+      "semanticNodeIds": [
+        "K1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.kda.qkv-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^QuantBatchMatmulV3$",
+        "shapeRegex": ";72,448,16,32;2304;"
+      },
+      "semanticNodeIds": [
+        "K1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.kda.gate-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:MatMulV2|MatMulV3)$",
+        "shapeRegex": "^\"?\\d+,7168;1542,7168\"?$"
+      },
+      "semanticNodeIds": [
+        "K1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.kda.sigmoid",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^Sigmoid$",
+        "shapeRegex": "^\"?\\d+,6\"?$"
+      },
+      "semanticNodeIds": [
+        "K1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "主干 KDA 门控投影 1542 = 2×768 + 6，实测末 6 路输入 sigmoid。"
+    },
+    {
+      "id": "kimi.a3.mla.prolog",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^MlaPrologV3$"
+      },
+      "semanticNodeIds": [
+        "A1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "afterSpans": true
+    },
+    {
+      "id": "kimi.a3.mla.query-prep",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^_q_gather_prep_head_major_kernel$"
+      },
+      "semanticNodeIds": [
+        "A1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.indexer",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:LightningIndexerQuant|VllmAscendQuantLightningIndexerV2|VllmAscendQuantLightningIndexerV2Metadata|_pack_candidates|_unpack_candidates|_select_candidates|_normalize_dcp_candidates)$"
+      },
+      "semanticNodeIds": [
+        "A2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.indexer-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^MatMulV2$",
+        "shapeRegex": ";(?:160,7168|128,128)\"?$"
+      },
+      "semanticNodeIds": [
+        "A2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.indexer-quant-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^QuantBatchMatmulV3$",
+        "shapeRegex": ";128,96,16,32;4096;"
+      },
+      "semanticNodeIds": [
+        "A2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.indexer-norm",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^LayerNormV3$",
+        "shapeRegex": "^\"?\\d+,128;128;128\"?$"
+      },
+      "semanticNodeIds": [
+        "A2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.indexer-quant",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^DynamicQuant$",
+        "shapeRegex": "^\"?\\d+,128\"?$"
+      },
+      "semanticNodeIds": [
+        "A2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "note": "Kimi 索引器对 128 维 Q/K 分别量化。"
+    },
+    {
+      "id": "kimi.a3.mla.kv-write",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^ScatterPaKvCache$",
+        "shapeRegex": ";\\d+,128,1,656;"
+      },
+      "semanticNodeIds": [
+        "KA_CACHE"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.pcp-kv-copy",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^_copy_pcp_kv_cache_kernel$",
+        "shapeRegex": "^\"?\\d+,128,1,656;\\d+,128,1,656;\\d+,656\"?$"
+      },
+      "semanticNodeIds": [
+        "KA_CACHE"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.dsa",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:KvQuantSparseFlashAttentionVllm|KvQuantSparseFlashAttentionV2)$"
+      },
+      "semanticNodeIds": [
+        "A3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.combine-lse",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:_fused_dcp_lse_combine_kernel|_pack_dcp_output_lse_kernel)$"
+      },
+      "semanticNodeIds": [
+        "A3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.concat-query",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^ConcatD$",
+        "shapeRegex": "^\"?\\d+,\\d+,512;\\d+,\\d+,64\"?$"
+      },
+      "semanticNodeIds": [
+        "A3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.output",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^_flash_attention_gate_kernel$"
+      },
+      "semanticNodeIds": [
+        "A4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.mla.value-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^TransposeBatchMatMul$",
+        "shapeRegex": ";\\d+,512,128\"?$"
+      },
+      "semanticNodeIds": [
+        "A4"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed",
+      "afterSpans": true
+    },
+    {
+      "id": "kimi.a3.moe.gate",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^MoeGatingTopK$"
+      },
+      "semanticNodeIds": [
+        "KM1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.routing",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:MoeInitRoutingV3|MoeTokenPermute)$"
+      },
+      "semanticNodeIds": [
+        "KM1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.router-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^MatMulV3$",
+        "shapeRegex": "^\"?\\d+,7168;(?:896|32),7168\"?$"
+      },
+      "semanticNodeIds": [
+        "KM1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.latent-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^QuantBatchMatmulV3$",
+        "shapeRegex": ";112,448,16,32;3584;"
+      },
+      "semanticNodeIds": [
+        "KM1"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.expert-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^GroupedMatmul$"
+      },
+      "semanticNodeIds": [
+        "KM2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.situ",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^DequantSituQuant$",
+        "shapeRegex": "^\"?\\d+,(?:6144|12288|768);"
+      },
+      "semanticNodeIds": [
+        "KM2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.shared-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^QuantBatchMatmulV3$",
+        "shapeRegex": ";(?:24,448,16,32;768|224,24,16,32;7168|384,448,16,32;12288|224,384,16,32;7168);"
+      },
+      "semanticNodeIds": [
+        "KM2"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.return",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:MoeTokenUnpermute|MoeFinalizeRouting)$"
+      },
+      "semanticNodeIds": [
+        "KM3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.return-quant",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^RmsNormDynamicQuant$",
+        "shapeRegex": "^\"?\\d+,3584;3584;"
+      },
+      "semanticNodeIds": [
+        "KM3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.moe.return-projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^QuantBatchMatmulV3$",
+        "shapeRegex": ";224,224,16,32;7168;"
+      },
+      "semanticNodeIds": [
+        "KM3"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.dense.situ",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^DequantSituQuant$",
+        "shapeRegex": "^\"?\\d+,4224;"
+      },
+      "semanticNodeIds": [
+        "KD0"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.dense.projection",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^QuantBatchMatmulV3$",
+        "shapeRegex": ";(?:132,448,16,32;4224|224,132,16,32;7168);"
+      },
+      "semanticNodeIds": [
+        "KD0"
+      ],
+      "role": "compute",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.runtime.prepare",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:_compute_slot_mappings_kernel|_gather_block_tables_kernel|_prepare_pos_seq_lens_kernel|_prepare_prefill_inputs_kernel|_zero_kv_blocks_kernel|_local_lengths|_dcp_local_seq_lens_kernel|_apply_write_kernel|preprocess_mamba_align_fused_kernel|precopy_mamba_align_fused_kernel|postprocess_mamba_fused_kernel)$"
+      },
+      "semanticNodeIds": [
+        "KX0"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.runtime.sample",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:_categorical_prepare_mass_kernel|_categorical_sample_kernel|_get_num_sampled_and_rejected_kernel|_combine_sampled_and_draft_tokens_kernel|_scatter_num_accepted_kernel|_post_update_kernel)$"
+      },
+      "semanticNodeIds": [
+        "KS_SAMPLE"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.runtime.sampling-bias",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^_bias_kernel$",
+        "shapeRegex": "^\"?\\d+,163840;"
+      },
+      "semanticNodeIds": [
+        "KS_SAMPLE"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.runtime.argmax",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^ArgMaxV2$",
+        "shapeRegex": "^\"?\\d+,163840;\"?$"
+      },
+      "semanticNodeIds": [
+        "KS_SAMPLE"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.runtime.draft-prep",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^_prepare_dflash_inputs_kernel$"
+      },
+      "semanticNodeIds": [
+        "KS_DRAFT"
+      ],
+      "role": "periphery",
+      "provenance": "agent_proposed"
+    },
+    {
+      "id": "kimi.a3.framework.layout",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:AsStrided|BroadcastTo|ConcatD|Fill|GatherElementsV2|GatherV2|GatherV3|IndexPutV2|MemSet|Pack|PadV3|Range|RepeatInterleave|ScatterNdUpdate|Slice|TensorMove|Transpose|ViewCopy|ZerosLike|batch_memcpy_kernel)$"
+      },
+      "semanticNodeIds": [
+        "F_LAYOUT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "afterSpans": true
+    },
+    {
+      "id": "kimi.a3.framework.pointwise",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:Add|ArgMaxV2|Cast|ClipByValueV2|FloorDiv|FloorMod|ForeachAddList|Greater|GreaterEqual|HistogramV2|Index|IndexCheck|Less|Log|LogicalAnd|LogicalNot|MaskedFill|Mul|ReduceSum|SearchSorted|SelectV2|Sigmoid|Sort|Sub)$"
+      },
+      "semanticNodeIds": [
+        "F_POINTWISE"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "afterSpans": true
+    },
+    {
+      "id": "kimi.a3.framework.norm",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:AddRmsNormBias|LayerNormV3|RmsNorm|SwiGlu|l2norm_fwd_kernel2)$"
+      },
+      "semanticNodeIds": [
+        "F_NORM"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "afterSpans": true
+    },
+    {
+      "id": "kimi.a3.framework.quant",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:DynamicQuant|RmsNormDynamicQuant)$"
+      },
+      "semanticNodeIds": [
+        "F_QUANT"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "afterSpans": true
+    },
+    {
+      "id": "kimi.a3.framework.linear",
+      "priority": 20,
+      "match": {
+        "opTypeRegex": "^(?:QuantBatchMatmulV3|MatMulV2|MatMulV3|TransposeBatchMatMul)$"
+      },
+      "semanticNodeIds": [
+        "KL0"
+      ],
+      "role": "framework",
+      "provenance": "agent_proposed",
+      "afterSpans": true
+    }
+  ],
+  "preprocess": {
+    "superKernelPattern": "(?:start|end)_static_kernel_([A-Za-z0-9_]+?)_[0-9a-f]{32,}",
+    "contextIgnorePatterns": [
+      "^(?:allgather|allreduce|alltoallv|broadcast|receive|reduce_scatter)AicpuKernel$"
+    ],
+    "superKernelMarkerPattern": "(?:start|end)_static_kernel_",
+    "superKernelTypes": [
+      "SuperKernel"
+    ]
+  },
+  "spanRules": [
+    {
+      "id": "kimi.a3.kda.normalize",
+      "startAnchorRule": "kimi.a3.kda.conv",
+      "endAnchorRule": "kimi.a3.kda.core",
+      "fallbackSemanticNodeId": "K1",
+      "match": {
+        "opTypeRegex": "^l2norm_fwd_kernel2$",
+        "shapeRegex": "^\"?\\d+,128\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.kda.state-input",
+      "startAnchorRule": "kimi.a3.kda.conv",
+      "endAnchorRule": "kimi.a3.kda.core",
+      "fallbackSemanticNodeId": "K2",
+      "match": {
+        "opTypeRegex": "^(?:ZerosLike|MaskedFill)$",
+        "shapeRegex": "^\"?\\d+,6,128,128(?:;|\"?$)"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.moe.route-counts",
+      "startAnchorRule": "kimi.a3.moe.gate",
+      "endAnchorRule": "kimi.a3.moe.routing",
+      "fallbackSemanticNodeId": "KM1",
+      "match": {
+        "opTypeRegex": "^HistogramV2$",
+        "shapeRegex": "^\"?\\d+,16;;\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.moe.route-reduce",
+      "startAnchorRule": "kimi.a3.moe.gate",
+      "endAnchorRule": "kimi.a3.moe.routing",
+      "fallbackSemanticNodeId": "KM1",
+      "match": {
+        "opTypeRegex": "^(?:ReduceSum|RepeatInterleave)$",
+        "shapeRegex": "^\"?(?:16,56;1|896;1|896;896)\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.draft.attention",
+      "startAnchorRule": "kimi.a3.runtime.draft-prep",
+      "endAnchorRule": "kimi.a3.runtime.argmax",
+      "fallbackSemanticNodeId": "KS_DRAFT_ATTN",
+      "match": {
+        "opTypeRegex": "^FusedInferAttentionScore$",
+        "shapeRegex": "^\"?\\d+,32,512;\\d+,1,128,512;\\d+,1,128,512;.*;\\d+,32,64;\\d+,1,128,64\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.draft.prolog",
+      "startAnchorRule": "kimi.a3.runtime.draft-prep",
+      "endAnchorRule": "kimi.a3.runtime.argmax",
+      "fallbackSemanticNodeId": "KS_DRAFT_ATTN",
+      "match": {
+        "opTypeRegex": "^MlaPrologV3$",
+        "shapeRegex": ";32,128,512;7168,576;"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.draft.value",
+      "startAnchorRule": "kimi.a3.runtime.draft-prep",
+      "endAnchorRule": "kimi.a3.runtime.argmax",
+      "fallbackSemanticNodeId": "KS_DRAFT_ATTN",
+      "match": {
+        "opTypeRegex": "^TransposeBatchMatMul$",
+        "shapeRegex": "^\"?24,\\d+,512;24,512,128\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.draft.output",
+      "startAnchorRule": "kimi.a3.runtime.draft-prep",
+      "endAnchorRule": "kimi.a3.runtime.argmax",
+      "fallbackSemanticNodeId": "KS_DRAFT_ATTN",
+      "match": {
+        "opTypeRegex": "^MatMulV2$",
+        "shapeRegex": "^\"?\\d+,3072;7168,3072\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.draft.ffn",
+      "startAnchorRule": "kimi.a3.runtime.draft-prep",
+      "endAnchorRule": "kimi.a3.runtime.argmax",
+      "fallbackSemanticNodeId": "KS_DRAFT_FFN",
+      "match": {
+        "opTypeRegex": "^SwiGlu$",
+        "shapeRegex": "^\"?\\d+,7168\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.draft.mlp",
+      "startAnchorRule": "kimi.a3.runtime.draft-prep",
+      "endAnchorRule": "kimi.a3.runtime.argmax",
+      "fallbackSemanticNodeId": "KS_DRAFT_FFN",
+      "match": {
+        "opTypeRegex": "^MatMulV2$",
+        "shapeRegex": "^\"?\\d+,(?:7168;7168,7168|3584;7168,3584)\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.kda.read-state",
+      "startAnchorRule": "kimi.a3.kda.conv",
+      "endAnchorRule": "kimi.a3.kda.core",
+      "fallbackSemanticNodeId": "K2",
+      "match": {
+        "opTypeRegex": "^(?:batch_memcpy_kernel)$",
+        "shapeRegex": "^\"?\\d+;\\d+;\\d+\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.kda.write-state",
+      "startAnchorRule": "kimi.a3.kda.core",
+      "endAnchorRule": "kimi.a3.kda.output-gate",
+      "fallbackSemanticNodeId": "K2",
+      "match": {
+        "opTypeRegex": "^(?:batch_memcpy_kernel)$",
+        "shapeRegex": "^\"?\\d+;\\d+;\\d+\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.moe.output-add",
+      "startAnchorRule": "kimi.a3.moe.return-projection",
+      "endAnchorRule": "kimi.a3.attnres",
+      "fallbackSemanticNodeId": "KM3",
+      "match": {
+        "opTypeRegex": "^(?:ForeachAddList)$",
+        "shapeRegex": "^\"?\\d+,7168;\\d+,7168;\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.mla.logsumexp",
+      "startAnchorRule": "kimi.a3.mla.dsa",
+      "endAnchorRule": "kimi.a3.mla.combine-lse",
+      "fallbackSemanticNodeId": "A3",
+      "match": {
+        "opTypeRegex": "^(?:Log)$",
+        "shapeRegex": "^\"?1,\\d+,96\"?$"
+      },
+      "role": "compute"
+    },
+    {
+      "id": "kimi.a3.mla.indexer-cache",
+      "startAnchorRule": "kimi.a3.mla.indexer-norm",
+      "endAnchorRule": "kimi.a3.mla.indexer",
+      "fallbackSemanticNodeId": "A2",
+      "match": {
+        "opTypeRegex": "^(?:FloorDiv|FloorMod|Cast|BroadcastTo|Pack|ScatterNdUpdate|Slice|AsStrided)$"
+      },
+      "role": "compute"
+    }
+  ],
+  "knownResiduals": [],
+  "minMappedTimePct": 92,
+  "hardwareAliases": [
+    "A3",
+    "Ascend 910A3",
+    "910A3"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM-Ascend Source & Custom Kernel Build"
+  short_description: "容器内 vLLM / vLLM-Ascend 双仓配套编译、多 PR 叠栈、自定义算子构建与 OPP 符号防劫持校验"
+  default_prompt: "请按 vllm-ascend-main-install 同步配套源码与指定 PR/补丁，隔离四大编译缓存完成源码与自定义核编译，并执行 .so 指纹与 OPP DT_NEEDED 防劫持验收。"
